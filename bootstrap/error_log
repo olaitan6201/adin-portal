@@ -1,0 +1,4 @@
+[03-Dec-2026 18:57:54 UTC] PHP Fatal error:  Uncaught Error: Class "Illuminate\Foundation\Application" not found in /home/myyoujmp/e-portal/bootstrap/app.php:10
+Stack trace:
+#0 {main}
+  thrown in /home/myyoujmp/e-portal/bootstrap/app.php on line 10

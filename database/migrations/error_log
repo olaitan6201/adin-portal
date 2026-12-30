@@ -1,0 +1,60 @@
+[03-Dec-2026 18:59:02 UTC] PHP Fatal error:  Uncaught Error: Class "Illuminate\Database\Migrations\Migration" not found in /home/myyoujmp/e-portal/database/migrations/create_academic_structure_tables.php:7
+Stack trace:
+#0 {main}
+  thrown in /home/myyoujmp/e-portal/database/migrations/create_academic_structure_tables.php on line 7
+[03-Dec-2026 18:59:02 UTC] PHP Fatal error:  Uncaught Error: Class "Illuminate\Database\Migrations\Migration" not found in /home/myyoujmp/e-portal/database/migrations/create_admissions_tables.php:7
+Stack trace:
+#0 {main}
+  thrown in /home/myyoujmp/e-portal/database/migrations/create_admissions_tables.php on line 7
+[03-Dec-2026 18:59:03 UTC] PHP Fatal error:  Uncaught Error: Class "Illuminate\Database\Migrations\Migration" not found in /home/myyoujmp/e-portal/database/migrations/2026_12_01_191949_add_cohort.php:7
+Stack trace:
+#0 {main}
+  thrown in /home/myyoujmp/e-portal/database/migrations/2026_12_01_191949_add_cohort.php on line 7
+[03-Dec-2026 18:59:04 UTC] PHP Fatal error:  Uncaught Error: Class "Illuminate\Database\Migrations\Migration" not found in /home/myyoujmp/e-portal/database/migrations/2026_11_22_205110_create_courses_table.php:7
+Stack trace:
+#0 {main}
+  thrown in /home/myyoujmp/e-portal/database/migrations/2026_11_22_205110_create_courses_table.php on line 7
+[03-Dec-2026 18:59:06 UTC] PHP Fatal error:  Uncaught Error: Class "Illuminate\Database\Migrations\Migration" not found in /home/myyoujmp/e-portal/database/migrations/2026_11_27_194458_create_level_table.php:7
+Stack trace:
+#0 {main}
+  thrown in /home/myyoujmp/e-portal/database/migrations/2026_11_27_194458_create_level_table.php on line 7
+[03-Dec-2026 18:59:09 UTC] PHP Fatal error:  Uncaught Error: Class "Illuminate\Database\Migrations\Migration" not found in /home/myyoujmp/e-portal/database/migrations/2026_11_23_104501_add_username_and_permissions_tables.php:7
+Stack trace:
+#0 {main}
+  thrown in /home/myyoujmp/e-portal/database/migrations/2026_11_23_104501_add_username_and_permissions_tables.php on line 7
+[03-Dec-2026 18:59:12 UTC] PHP Fatal error:  Uncaught Error: Class "Illuminate\Database\Migrations\Migration" not found in /home/myyoujmp/e-portal/database/migrations/2026_11_18_203825_add_whatsapp_and_nationality_to_applications_table.php:7
+Stack trace:
+#0 {main}
+  thrown in /home/myyoujmp/e-portal/database/migrations/2026_11_18_203825_add_whatsapp_and_nationality_to_applications_table.php on line 7
+[03-Dec-2026 18:59:18 UTC] PHP Fatal error:  Uncaught Error: Class "Illuminate\Database\Migrations\Migration" not found in /home/myyoujmp/e-portal/database/migrations/2026_11_23_194645_add_channel_and_receipt_number_to_payment_transactions_table.php:7
+Stack trace:
+#0 {main}
+  thrown in /home/myyoujmp/e-portal/database/migrations/2026_11_23_194645_add_channel_and_receipt_number_to_payment_transactions_table.php on line 7
+[03-Dec-2026 18:59:27 UTC] PHP Fatal error:  Uncaught Error: Class "Illuminate\Database\Migrations\Migration" not found in /home/myyoujmp/e-portal/database/migrations/0001_01_01_000000_create_users_table.php:7
+Stack trace:
+#0 {main}
+  thrown in /home/myyoujmp/e-portal/database/migrations/0001_01_01_000000_create_users_table.php on line 7
+[03-Dec-2026 18:59:39 UTC] PHP Fatal error:  Uncaught Error: Class "Illuminate\Database\Migrations\Migration" not found in /home/myyoujmp/e-portal/database/migrations/0001_01_01_000001_create_cache_table.php:7
+Stack trace:
+#0 {main}
+  thrown in /home/myyoujmp/e-portal/database/migrations/0001_01_01_000001_create_cache_table.php on line 7
+[03-Dec-2026 18:59:59 UTC] PHP Fatal error:  Uncaught Error: Class "Illuminate\Database\Migrations\Migration" not found in /home/myyoujmp/e-portal/database/migrations/0001_01_01_000002_create_jobs_table.php:7
+Stack trace:
+#0 {main}
+  thrown in /home/myyoujmp/e-portal/database/migrations/0001_01_01_000002_create_jobs_table.php on line 7
+[03-Dec-2026 19:00:19 UTC] PHP Fatal error:  Uncaught Error: Class "Illuminate\Database\Migrations\Migration" not found in /home/myyoujmp/e-portal/database/migrations/2026_11_20_162459_add_next_of_kin_address_to_applications_table.php:7
+Stack trace:
+#0 {main}
+  thrown in /home/myyoujmp/e-portal/database/migrations/2026_11_20_162459_add_next_of_kin_address_to_applications_table.php on line 7
+[03-Dec-2026 19:00:39 UTC] PHP Fatal error:  Uncaught Error: Class "Illuminate\Database\Migrations\Migration" not found in /home/myyoujmp/e-portal/database/migrations/2026_12_03_092601_add_adviser_claim_lock_to_applications.php:7
+Stack trace:
+#0 {main}
+  thrown in /home/myyoujmp/e-portal/database/migrations/2026_12_03_092601_add_adviser_claim_lock_to_applications.php on line 7
+[03-Dec-2026 19:01:39 UTC] PHP Fatal error:  Uncaught Error: Class "Illuminate\Database\Migrations\Migration" not found in /home/myyoujmp/e-portal/database/migrations/2026_11_22_211316_add_snapshot_columns_to_course_registrations_table.php:7
+Stack trace:
+#0 {main}
+  thrown in /home/myyoujmp/e-portal/database/migrations/2026_11_22_211316_add_snapshot_columns_to_course_registrations_table.php on line 7
+[03-Dec-2026 19:01:55 UTC] PHP Fatal error:  Uncaught Error: Class "Illuminate\Database\Migrations\Migration" not found in /home/myyoujmp/e-portal/database/migrations/2026_11_23_200603_create_programme_course_advisers_table.php:7
+Stack trace:
+#0 {main}
+  thrown in /home/myyoujmp/e-portal/database/migrations/2026_11_23_200603_create_programme_course_advisers_table.php on line 7

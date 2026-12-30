@@ -1,0 +1,44 @@
+[03-Dec-2026 18:57:47 UTC] PHP Fatal error:  Uncaught Error: Call to undefined function env() in /home/myyoujmp/e-portal/config/auth.php:19
+Stack trace:
+#0 {main}
+  thrown in /home/myyoujmp/e-portal/config/auth.php on line 19
+[03-Dec-2026 18:57:48 UTC] PHP Fatal error:  Uncaught Error: Call to undefined function env() in /home/myyoujmp/e-portal/config/mail.php:17
+Stack trace:
+#0 {main}
+  thrown in /home/myyoujmp/e-portal/config/mail.php on line 17
+[03-Dec-2026 18:57:52 UTC] PHP Fatal error:  Uncaught Error: Call to undefined function env() in /home/myyoujmp/e-portal/config/queue.php:16
+Stack trace:
+#0 {main}
+  thrown in /home/myyoujmp/e-portal/config/queue.php on line 16
+[03-Dec-2026 18:57:53 UTC] PHP Fatal error:  Uncaught Error: Call to undefined function env() in /home/myyoujmp/e-portal/config/cache.php:18
+Stack trace:
+#0 {main}
+  thrown in /home/myyoujmp/e-portal/config/cache.php on line 18
+[03-Dec-2026 18:58:02 UTC] PHP Fatal error:  Uncaught Error: Call to undefined function env() in /home/myyoujmp/e-portal/config/session.php:21
+Stack trace:
+#0 {main}
+  thrown in /home/myyoujmp/e-portal/config/session.php on line 21
+[03-Dec-2026 18:58:15 UTC] PHP Fatal error:  Uncaught Error: Call to undefined function env() in /home/myyoujmp/e-portal/config/logging.php:21
+Stack trace:
+#0 {main}
+  thrown in /home/myyoujmp/e-portal/config/logging.php on line 21
+[03-Dec-2026 18:58:27 UTC] PHP Fatal error:  Uncaught Error: Call to undefined function resource_path() in /home/myyoujmp/e-portal/config/livewire.php:17
+Stack trace:
+#0 {main}
+  thrown in /home/myyoujmp/e-portal/config/livewire.php on line 17
+[03-Dec-2026 18:58:27 UTC] PHP Fatal error:  Uncaught Error: Call to undefined function env() in /home/myyoujmp/e-portal/config/university.php:4
+Stack trace:
+#0 {main}
+  thrown in /home/myyoujmp/e-portal/config/university.php on line 4
+[03-Dec-2026 18:58:28 UTC] PHP Fatal error:  Uncaught Error: Call to undefined function env() in /home/myyoujmp/e-portal/config/database.php:20
+Stack trace:
+#0 {main}
+  thrown in /home/myyoujmp/e-portal/config/database.php on line 20
+[03-Dec-2026 18:58:41 UTC] PHP Fatal error:  Uncaught Error: Call to undefined function env() in /home/myyoujmp/e-portal/config/app.php:16
+Stack trace:
+#0 {main}
+  thrown in /home/myyoujmp/e-portal/config/app.php on line 16
+[03-Dec-2026 18:58:42 UTC] PHP Fatal error:  Uncaught Error: Call to undefined function env() in /home/myyoujmp/e-portal/config/services.php:18
+Stack trace:
+#0 {main}
+  thrown in /home/myyoujmp/e-portal/config/services.php on line 18
