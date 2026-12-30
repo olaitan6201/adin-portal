@@ -3,6 +3,8 @@
 namespace App\Services\Sso;
 
 use Admin9\OidcServer\Models\OidcClient;
+use App\Enums\Sso\SsoAuditEventType;
+use App\Enums\Sso\SsoAuditOutcome;
 use Illuminate\Support\Str;
 use InvalidArgumentException;
 use Laravel\Passport\Client;
@@ -10,7 +12,10 @@ use Laravel\Passport\ClientRepository;
 
 class LocalClientRegistrar
 {
-    public function __construct(private ClientRegistrationPolicy $policy) {}
+    public function __construct(
+        private ClientRegistrationPolicy $policy,
+        private SsoAuditRecorder $audit,
+    ) {}
 
     public function provision(string $key, bool $rotateSecret = false): LocalClientRegistration
     {
@@ -29,6 +34,7 @@ class LocalClientRegistrar
             $client->forceFill(['grant_types' => ['authorization_code']])->save();
             $plainSecret = $client->plainSecret;
             $client->refresh();
+            $this->recordChange($client, 'client_registered', $key, ['client_key' => $key, 'created' => true]);
 
             return new LocalClientRegistration($client, true, $plainSecret);
         }
@@ -38,6 +44,10 @@ class LocalClientRegistrar
             'grant_types' => ['authorization_code'],
             'revoked' => false,
         ]);
+        $changedFields = array_values(array_intersect(
+            array_keys($client->getDirty()),
+            ['redirect_uris', 'grant_types', 'revoked'],
+        ));
 
         if ($client->isDirty()) {
             $client->save();
@@ -49,9 +59,30 @@ class LocalClientRegistrar
             $plainSecret = $client->plainSecret;
             $client->save();
             $client->refresh();
+            $this->recordChange($client, 'client_secret_rotated', $key, [
+                'client_key' => $key,
+                'secret_rotated' => true,
+            ]);
+        } elseif ($changedFields !== []) {
+            $this->recordChange($client, 'client_updated', $key, [
+                'client_key' => $key,
+                'changed_fields' => $changedFields,
+            ]);
         }
 
         return new LocalClientRegistration($client, false, $plainSecret);
+    }
+
+    private function recordChange(Client $client, string $reason, string $key, array $metadata): void
+    {
+        $this->audit->record(
+            SsoAuditEventType::ConfigurationChanged,
+            SsoAuditOutcome::Changed,
+            null,
+            (string) $client->getKey(),
+            $reason,
+            $metadata,
+        );
     }
 
     /**
