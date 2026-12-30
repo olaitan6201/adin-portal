@@ -131,6 +131,14 @@ return [
             'handler' => NullHandler::class,
         ],
 
+        'sso' => [
+            'driver' => 'daily',
+            'path' => storage_path('logs/sso.log'),
+            'level' => 'info',
+            'days' => (int) env('SSO_LOG_DAYS', 14),
+            'replace_placeholders' => false,
+        ],
+
         'emergency' => [
             'path' => storage_path('logs/laravel.log'),
         ],
