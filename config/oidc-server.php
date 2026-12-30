@@ -46,8 +46,6 @@ return [
 
     'grant_types_supported' => [
         'authorization_code',
-        'refresh_token',
-        'client_credentials',
     ],
 
     'token_endpoint_auth_methods_supported' => [
