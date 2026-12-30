@@ -33,8 +33,14 @@ class EligibilityAwareAuthorizationFlow extends AuthorizationFlow
             return parent::advance($request, $id, $approved);
         }
 
-        $user = Auth::guard($tx['guard'])->user();
+        $authUser = Auth::guard($tx['guard'])->user();
+        $user = $authUser instanceof User ? User::query()->find($authUser->getKey()) : null;
         if (! $user instanceof User) {
+            return parent::deny($request, $id);
+        }
+
+        $authenticatedAt = (int) ($tx['authentication_snapshot']['auth_time'] ?? 0);
+        if (app(StudentSessionRevocationService::class)->isRevokedAt($user, $authenticatedAt)) {
             return parent::deny($request, $id);
         }
 

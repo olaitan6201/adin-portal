@@ -6,6 +6,7 @@ use Admin9\OidcServer\Http\Controllers\OidcController;
 use App\Enums\Sso\StudentEligibilityStatus;
 use App\Models\User;
 use App\Services\Sso\StudentEligibilityService;
+use App\Services\Sso\StudentSessionRevocationService;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 
@@ -28,6 +29,10 @@ class PortalOidcController extends OidcController
         if ($user !== null) {
             if (! $user instanceof User) {
                 return $this->userinfoError('access_denied', 'Student eligibility is not approved.', 403);
+            }
+
+            if (app(StudentSessionRevocationService::class)->isTokenRevoked($user, $user->token()?->created_at)) {
+                return $this->userinfoError('access_denied', 'Student session has been revoked.', 403);
             }
 
             $eligibility = app(StudentEligibilityService::class)->evaluate($user);

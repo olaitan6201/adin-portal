@@ -6,6 +6,7 @@ use Admin9\OidcServer\Contracts\ReauthenticationHandler;
 use Admin9\OidcServer\Http\Controllers\OidcController;
 use Admin9\OidcServer\Http\Middleware\EnforceAuthorizationPolicy;
 use Admin9\OidcServer\Services\AuthorizationFlow;
+use Admin9\OidcServer\Services\AuthorizationTransactions;
 use Admin9\OidcServer\Services\OidcAuthorizationServer;
 use App\Enums\UserRole;
 use App\Http\Controllers\Sso\PortalOidcController;
@@ -15,7 +16,9 @@ use App\Models\User;
 use App\Services\Audit\AuditLogService;
 use App\Services\Sso\EligibilityAwareAuthorizationFlow;
 use App\Services\Sso\PortalAuthorizationServer;
+use App\Services\Sso\PortalAuthorizationTransactions;
 use App\Services\Sso\PortalReauthenticationHandler;
+use App\Services\Sso\StudentSessionLifecycle;
 use Illuminate\Auth\Events\Failed;
 use Illuminate\Auth\Events\Login;
 use Illuminate\Auth\Events\Logout;
@@ -31,6 +34,7 @@ class AppServiceProvider extends ServiceProvider
     {
         $this->app->bind(ReauthenticationHandler::class, PortalReauthenticationHandler::class);
         $this->app->bind(AuthorizationFlow::class, EligibilityAwareAuthorizationFlow::class);
+        $this->app->bind(AuthorizationTransactions::class, PortalAuthorizationTransactions::class);
         $this->app->bind(OidcAuthorizationServer::class, PortalAuthorizationServer::class);
         $this->app->bind(OidcController::class, PortalOidcController::class);
         $this->app->bind(EnforceAuthorizationPolicy::class, PortalAuthorizationPolicy::class);
@@ -88,6 +92,8 @@ class AppServiceProvider extends ServiceProvider
                 newValues: ['guard' => $event->guard, 'remember' => $event->remember],
                 actor: $user
             );
+
+            app(StudentSessionLifecycle::class)->recordAuthentication(request(), $user);
         });
 
         Event::listen(Logout::class, function (Logout $event) {
@@ -107,6 +113,8 @@ class AppServiceProvider extends ServiceProvider
                 newValues: ['guard' => $event->guard],
                 actor: $user
             );
+
+            app(StudentSessionLifecycle::class)->clear(request());
         });
 
         Event::listen(Failed::class, function (Failed $event) {

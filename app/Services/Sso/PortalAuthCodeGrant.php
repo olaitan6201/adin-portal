@@ -34,6 +34,11 @@ class PortalAuthCodeGrant extends AuthCodeGrant
             throw OAuthServerException::invalidGrant('Student eligibility is no longer approved.');
         }
 
+        $authenticatedAt = (int) ($payload['oidc']['authentication']['auth_time'] ?? 0);
+        if (app(StudentSessionRevocationService::class)->isRevokedAt($user, $authenticatedAt)) {
+            throw OAuthServerException::invalidGrant('Student session has been revoked.');
+        }
+
         $eligibility = app(StudentEligibilityService::class)->evaluate($user);
         if ($eligibility->status === StudentEligibilityStatus::Denied) {
             throw OAuthServerException::invalidGrant('Student eligibility is no longer approved.');

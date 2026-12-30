@@ -31,6 +31,7 @@ class User extends Authenticatable implements OidcUserInterface
             'password' => 'hashed',
             'role' => UserRole::class,
             'is_active' => 'boolean',
+            'sso_sessions_revoked_at' => 'datetime',
         ];
     }
 
