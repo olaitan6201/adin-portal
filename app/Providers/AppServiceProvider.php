@@ -2,21 +2,27 @@
 
 namespace App\Providers;
 
+use Admin9\OidcServer\Contracts\ReauthenticationHandler;
+use App\Enums\UserRole;
+use App\Models\AcademicSession;
+use App\Models\User;
 use App\Services\Audit\AuditLogService;
+use App\Services\Sso\PortalReauthenticationHandler;
 use Illuminate\Auth\Events\Failed;
 use Illuminate\Auth\Events\Login;
 use Illuminate\Auth\Events\Logout;
-use Illuminate\Support\Facades\Event;
 use Illuminate\Support\Facades\Blade;
-use Illuminate\Support\ServiceProvider;
-use App\Models\AcademicSession;
+use Illuminate\Support\Facades\Event;
 use Illuminate\Support\Facades\Schema;
 use Illuminate\Support\Facades\View;
+use Illuminate\Support\ServiceProvider;
 
 class AppServiceProvider extends ServiceProvider
 {
     public function register(): void
     {
+        $this->app->bind(ReauthenticationHandler::class, PortalReauthenticationHandler::class);
+
         $helperPath = app_path('Helpers/init.php');
 
         if (file_exists($helperPath)) {
@@ -39,12 +45,12 @@ class AppServiceProvider extends ServiceProvider
         Blade::if('hasPermission', function (string ...$permissions): bool {
             $user = auth()->user();
 
-            if (!$user) {
+            if (! $user) {
                 return false;
             }
 
             // Super Admin inherently bypasses permission checks
-            if ($user->role === \App\Enums\UserRole::SUPER_ADMIN) {
+            if ($user->role === UserRole::SUPER_ADMIN) {
                 return true;
             }
 
@@ -58,7 +64,7 @@ class AppServiceProvider extends ServiceProvider
         });
 
         Event::listen(Login::class, function (Login $event) {
-            /** @var \App\Models\User $user */
+            /** @var User $user */
             $user = $event->user;
 
             app(AuditLogService::class)->record(
@@ -73,11 +79,11 @@ class AppServiceProvider extends ServiceProvider
         });
 
         Event::listen(Logout::class, function (Logout $event) {
-            if (!$event->user) {
+            if (! $event->user) {
                 return;
             }
 
-            /** @var \App\Models\User $user */
+            /** @var User $user */
             $user = $event->user;
 
             app(AuditLogService::class)->record(
