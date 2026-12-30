@@ -22,6 +22,7 @@ class ProviderIntegrationContractDocumentTest extends TestCase
         $this->assertStringContainsString('## 7. Synthetic fixtures and conformance evidence', $contract);
         $this->assertStringContainsString('## 8. Compatibility assumptions', $contract);
         $this->assertStringContainsString('adin-u-<64 lowercase hexadecimal characters>', $contract);
+        $this->assertStringContainsString('sha256("adin-portal-user:" + portal user id)', $contract);
         $this->assertStringContainsString('temporarily_unavailable', $contract);
         $this->assertStringContainsString('invalid_client', $contract);
         $this->assertStringContainsString('E-Library remains design-only', $contract);

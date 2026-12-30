@@ -38,7 +38,7 @@ Registration rules: confidential client authentication is required; redirect URI
 
 The external identity is the pair `(issuer, sub)`. For this contract version the subject is a stable opaque public identifier:
 
-- Format: `adin-u-<64 lowercase hexadecimal characters>` derived by the provider as `sha256("portal-user:" + portal user id)`.
+- Format: `adin-u-<64 lowercase hexadecimal characters>` derived by the provider as `sha256("adin-portal-user:" + portal user id)`.
 - Correspondence: the provider computes it from the immutable E-Portal user primary key. Clients must not parse the subject format or infer a student ID from it. Identity resolution must use the validated assertion and the provider-approved mapping path; browser-supplied identifiers are never trusted.
 - Stability: independent of email, name, matriculation number, account display changes and issuer path formatting. Subject strategy changes require a controlled migration before rollout.
 
