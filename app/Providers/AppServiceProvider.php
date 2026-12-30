@@ -3,10 +3,18 @@
 namespace App\Providers;
 
 use Admin9\OidcServer\Contracts\ReauthenticationHandler;
+use Admin9\OidcServer\Http\Controllers\OidcController;
+use Admin9\OidcServer\Http\Middleware\EnforceAuthorizationPolicy;
+use Admin9\OidcServer\Services\AuthorizationFlow;
+use Admin9\OidcServer\Services\OidcAuthorizationServer;
 use App\Enums\UserRole;
+use App\Http\Controllers\Sso\PortalOidcController;
+use App\Http\Middleware\PortalAuthorizationPolicy;
 use App\Models\AcademicSession;
 use App\Models\User;
 use App\Services\Audit\AuditLogService;
+use App\Services\Sso\EligibilityAwareAuthorizationFlow;
+use App\Services\Sso\PortalAuthorizationServer;
 use App\Services\Sso\PortalReauthenticationHandler;
 use Illuminate\Auth\Events\Failed;
 use Illuminate\Auth\Events\Login;
@@ -22,6 +30,10 @@ class AppServiceProvider extends ServiceProvider
     public function register(): void
     {
         $this->app->bind(ReauthenticationHandler::class, PortalReauthenticationHandler::class);
+        $this->app->bind(AuthorizationFlow::class, EligibilityAwareAuthorizationFlow::class);
+        $this->app->bind(OidcAuthorizationServer::class, PortalAuthorizationServer::class);
+        $this->app->bind(OidcController::class, PortalOidcController::class);
+        $this->app->bind(EnforceAuthorizationPolicy::class, PortalAuthorizationPolicy::class);
 
         $helperPath = app_path('Helpers/init.php');
 

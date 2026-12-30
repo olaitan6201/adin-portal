@@ -2,75 +2,51 @@
 
 namespace Tests\Feature\Sso;
 
-use Admin9\OidcServer\Contracts\AtomicStateStore;
-use Admin9\OidcServer\Services\FreshnessSession;
 use Admin9\OidcServer\Services\TokenVerifier;
-use App\Enums\UserRole;
+use App\Enums\ApplicationStatus;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
-use Illuminate\Testing\TestResponse;
-use Laravel\Passport\ClientRepository;
-use Tests\Support\InMemoryAtomicStateStore;
+use Tests\Support\CreatesSyntheticStudentSsoFixtures;
+use Tests\Support\InteractsWithOidcProvider;
+use Tests\Support\ObtainsOidcAuthorizationCode;
 use Tests\TestCase;
 
 class OidcAuthorizationCodeSmokeTest extends TestCase
 {
+    use CreatesSyntheticStudentSsoFixtures;
+    use InteractsWithOidcProvider;
+    use ObtainsOidcAuthorizationCode;
     use RefreshDatabase;
-
-    private InMemoryAtomicStateStore $stateStore;
 
     protected function setUp(): void
     {
         parent::setUp();
-        config(['session.driver' => 'database']);
-        $this->stateStore = new InMemoryAtomicStateStore;
-        $this->app->instance(AtomicStateStore::class, $this->stateStore);
+        $this->configureOidcProviderState();
     }
 
-    public function test_authenticated_portal_user_completes_reference_authorization_code_flow(): void
+    public function test_eligible_student_completes_reference_authorization_code_flow(): void
     {
-        $user = User::factory()->create([
-            'role' => UserRole::STUDENT,
-            'is_active' => true,
+        $student = $this->createSyntheticStudent([
             'email' => 'synthetic.student@example.test',
         ]);
+        $user = $student['user'];
         $redirectUri = 'http://localhost:8000/integrations/oidc/callback';
-        $client = app(ClientRepository::class)
-            ->createAuthorizationCodeGrantClient('Synthetic LMS Reference Client', [$redirectUri], true);
-        $this->assertNotNull($client->plainSecret);
+        $client = $this->createSsoClient($redirectUri);
 
         $verifier = bin2hex(random_bytes(32));
-        $challenge = rtrim(strtr(base64_encode(hash('sha256', $verifier, true)), '+/', '-_'), '=');
         $state = bin2hex(random_bytes(16));
         $nonce = bin2hex(random_bytes(16));
 
         $this->seedFreshAuthentication($user);
         $this->actingAs($user, 'web');
 
-        $authorizeUrl = '/oauth/authorize?'.http_build_query([
-            'response_type' => 'code',
-            'client_id' => $client->getKey(),
-            'redirect_uri' => $redirectUri,
-            'scope' => 'openid',
-            'state' => $state,
-            'nonce' => $nonce,
-            'code_challenge' => $challenge,
-            'code_challenge_method' => 'S256',
-        ]);
-
-        $consent = $this->get($authorizeUrl);
+        $query = $this->authorizationQuery($client, $redirectUri, $verifier, $state, $nonce);
+        $consent = $this->get('/oauth/authorize?'.http_build_query($query));
         $consent->assertOk();
         $consent->assertSee('Synthetic LMS Reference Client');
         $consent->assertSee('OpenID Connect authentication');
 
-        $transaction = $this->hiddenInput($consent, 'transaction');
-        $authToken = $this->hiddenInput($consent, 'auth_token');
-        $this->persistSessionCookie($consent);
-
-        $approval = $this->post('/oauth/authorize', [
-            'transaction' => $transaction,
-            'auth_token' => $authToken,
-        ]);
+        $approval = $this->approveConsent($consent);
         $approval->assertRedirect();
         $location = (string) $approval->headers->get('Location');
         $this->assertStringStartsWith($redirectUri.'?', $location);
@@ -78,18 +54,17 @@ class OidcAuthorizationCodeSmokeTest extends TestCase
         $this->assertSame($state, $callbackQuery['state'] ?? null);
         $this->assertNotEmpty($callbackQuery['code'] ?? null);
 
-        $tokenResponse = $this->post('/oauth/token', [
-            'grant_type' => 'authorization_code',
-            'client_id' => $client->getKey(),
-            'client_secret' => $client->plainSecret,
-            'code' => $callbackQuery['code'],
-            'redirect_uri' => $redirectUri,
-            'code_verifier' => $verifier,
-        ], ['Accept' => 'application/json']);
+        $tokenResponse = $this->redeemCode(
+            $client,
+            (string) $callbackQuery['code'],
+            $verifier,
+            $redirectUri,
+        );
 
         $tokenResponse->assertOk()
             ->assertJsonPath('token_type', 'Bearer')
             ->assertJsonStructure(['access_token', 'id_token', 'expires_in']);
+        $this->assertArrayNotHasKey('refresh_token', $tokenResponse->json());
 
         $this->assertMinimalIdToken(
             (string) $tokenResponse->json('id_token'),
@@ -103,64 +78,49 @@ class OidcAuthorizationCodeSmokeTest extends TestCase
         $userinfo->assertOk()->assertExactJson(['sub' => $user->getOidcSubject()]);
     }
 
-    private function seedFreshAuthentication(User $user): void
+    public function test_enrolled_provisional_student_also_obtains_intended_recipient_assertion(): void
     {
-        $state = [
-            'schema' => 1,
-            'binding' => bin2hex(random_bytes(32)),
-            'revision' => bin2hex(random_bytes(32)),
-            'authentications' => [
-                'web' => [
-                    'guard' => 'web',
-                    'model' => User::class,
-                    'user_id' => (string) $user->getKey(),
-                    'auth_time' => now()->timestamp,
-                    'generation' => bin2hex(random_bytes(32)),
-                ],
+        $student = $this->createSyntheticStudent(
+            applicationAttributes: [
+                'status' => ApplicationStatus::ENROLLED,
+                'enrolled_at' => now(),
             ],
-            'transactions' => [],
-        ];
-        $this->assertTrue($this->stateStore->create('session:'.$state['binding'], $state['revision'], 600));
-        $this->withSession([FreshnessSession::KEY => $state]);
-    }
+            studentAttributes: ['academic_status' => 'provisional'],
+        );
+        $redirectUri = 'http://localhost:8000/integrations/oidc/callback';
+        $client = $this->createSsoClient($redirectUri);
+        $verifier = bin2hex(random_bytes(32));
+        $code = $this->obtainAuthorizationCode($client, $student['user'], $redirectUri, $verifier);
 
-    private function persistSessionCookie(TestResponse $response): void
-    {
-        $name = (string) config('session.cookie');
-        $cookie = null;
-        foreach ($response->headers->getCookies() as $candidate) {
-            if ($candidate->getName() === $name) {
-                $cookie = $candidate;
-                break;
-            }
-        }
-        $this->assertNotNull($cookie, 'Expected session cookie was not set.');
-        $this->withUnencryptedCookie($name, (string) $cookie->getValue());
-    }
+        $tokenResponse = $this->redeemCode($client, $code, $verifier, $redirectUri);
 
-    private function hiddenInput(TestResponse $response, string $name): string
-    {
-        $pattern = '/name="'.preg_quote($name, '/').'" value="([^"]+)"/';
-        $this->assertSame(1, preg_match($pattern, (string) $response->getContent(), $matches));
-
-        return html_entity_decode($matches[1], ENT_QUOTES | ENT_HTML5);
+        $tokenResponse->assertOk()
+            ->assertJsonPath('token_type', 'Bearer')
+            ->assertJsonStructure(['access_token', 'id_token', 'expires_in']);
+        $this->assertArrayNotHasKey('refresh_token', $tokenResponse->json());
     }
 
     private function assertMinimalIdToken(string $idToken, string $clientId, User $user, string $nonce): void
     {
         $token = app(TokenVerifier::class)->signedJwt($idToken);
         $this->assertNotNull($token);
+        $this->assertSame('RS256', $token->headers()->get('alg'));
         $claims = $token->claims();
         $issuer = rtrim((string) config('oidc-server.issuer'), '/');
 
         $this->assertSame($issuer, $claims->get('iss'));
-        $this->assertContains($clientId, (array) $claims->get('aud'));
+        $this->assertSame([$clientId], (array) $claims->get('aud'));
         $this->assertSame($user->getOidcSubject(), $claims->get('sub'));
+        $this->assertMatchesRegularExpression('/\Aadin-u-[a-f0-9]{64}\z/', $claims->get('sub'));
+        $this->assertNotSame((string) $user->getKey(), $claims->get('sub'));
+        $this->assertNotSame($user->email, $claims->get('sub'));
         $this->assertSame($nonce, $claims->get('nonce'));
         $this->assertIsInt($claims->get('auth_time'));
+        $this->assertNotNull($claims->get('iat'));
         $this->assertNotNull($claims->get('exp'));
-        $this->assertFalse($claims->has('email'));
-        $this->assertFalse($claims->has('name'));
-        $this->assertFalse($claims->has('phone'));
+
+        $claimNames = array_keys($claims->all());
+        sort($claimNames);
+        $this->assertSame(['aud', 'auth_time', 'exp', 'iat', 'iss', 'nonce', 'sub'], $claimNames);
     }
 }

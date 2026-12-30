@@ -31,7 +31,7 @@ class OidcProviderMetadataTest extends TestCase
             ->assertJsonPath('id_token_signing_alg_values_supported', ['RS256'])
             ->assertJsonPath('code_challenge_methods_supported', ['S256'])
             ->assertJsonPath('token_endpoint_auth_methods_supported', ['client_secret_basic', 'client_secret_post'])
-            ->assertJsonPath('grant_types_supported', ['authorization_code', 'refresh_token', 'client_credentials']);
+            ->assertJsonPath('grant_types_supported', ['authorization_code']);
 
         $claims = $response->json('claims_supported');
         $this->assertContains('sub', $claims);
