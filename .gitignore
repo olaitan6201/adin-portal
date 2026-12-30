@@ -1,7 +1,9 @@
 /.agents/
 /.agent-work/
 /.qoder/
-/docs/
+/docs/*
+!/docs/sso/
+!/docs/sso/**
 /scripts/
 /design-system/
 /test-results/
