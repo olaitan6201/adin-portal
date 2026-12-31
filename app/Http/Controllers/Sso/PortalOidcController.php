@@ -7,6 +7,7 @@ use App\Enums\Sso\SsoAuditEventType;
 use App\Enums\Sso\SsoAuditOutcome;
 use App\Enums\Sso\StudentEligibilityStatus;
 use App\Models\User;
+use App\Services\Sso\ApplicationRolloutPolicy;
 use App\Services\Sso\SsoAuditRecorder;
 use App\Services\Sso\StudentEligibilityService;
 use App\Services\Sso\StudentSessionRevocationService;
@@ -61,6 +62,22 @@ class PortalOidcController extends OidcController
                     'Student eligibility is temporarily unavailable.',
                     503
                 );
+            }
+
+            $activation = app(ApplicationRolloutPolicy::class)->activateForClient(
+                $clientId ?? '',
+                $eligibility->identity?->cohortId,
+            );
+            if (! $activation->allowed) {
+                $audit->record(
+                    SsoAuditEventType::UserInfoDenied,
+                    SsoAuditOutcome::Denied,
+                    $subject,
+                    $clientId,
+                    $activation->reason ?? 'application_not_enabled',
+                );
+
+                return $this->userinfoError('access_denied', 'Student application access is not enabled.', 403);
             }
 
             $response = parent::userinfo($request);

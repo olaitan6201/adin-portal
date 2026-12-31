@@ -35,6 +35,7 @@ class OidcAmbiguousIdentityTest extends TestCase
                 $table->unsignedBigInteger('application_id')->nullable();
                 $table->string('matric_number')->nullable();
                 $table->string('academic_status')->default('active');
+                $table->unsignedBigInteger('cohort_id')->nullable();
             });
             DB::table('student_records')->insert([
                 [
