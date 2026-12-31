@@ -21,8 +21,7 @@ class ClientRegistrationPolicyTest extends TestCase
     {
         $policy = app(ClientRegistrationPolicy::class);
 
-        $this->assertInvalid(fn () => $policy->definition('lms', 'production'));
-        $this->assertInvalid(fn () => $policy->definition('elibrary', 'local'));
+        $this->assertInvalid(fn () => $policy->definition('elibrary'));
 
         $invalidDefinitions = [
             ['redirect_uris' => ['http://localhost:8000/*']],
@@ -34,33 +33,39 @@ class ClientRegistrationPolicyTest extends TestCase
             ['scopes' => ['openid', 'profile']],
             ['confidential' => false],
             ['enabled' => false],
-            ['template_only' => true],
+            ['name' => null],
+            ['redirect_uris' => [null]],
         ];
 
         foreach ($invalidDefinitions as $overrides) {
-            config(['sso-clients.local.lms' => $this->clientDefinition($overrides)]);
-            $this->assertInvalid(fn () => $policy->definition('lms', 'local'));
+            config(['sso-clients.lms' => $this->clientDefinition($overrides)]);
+            $this->assertInvalid(fn () => $policy->definition('lms'));
         }
     }
 
-    public function test_planned_elibrary_and_production_templates_remain_unregistered_references(): void
+    public function test_registrar_refuses_to_write_outside_local_and_testing(): void
     {
-        $this->assertFalse((bool) config('sso-clients.production_templates.active'));
-        $this->assertStringContainsString('M-05', (string) config('sso-clients.production_templates.gated_by'));
+        $this->app['env'] = 'unapproved';
+        config(['sso-clients.lms.redirect_uris' => ['https://lms.example.test/callback']]);
 
-        $lmsTemplate = config('sso-clients.production_templates.clients.lms');
-        $this->assertIsArray($lmsTemplate);
-        $this->assertSame('https://eportal.adin-ou.edu.ng', $lmsTemplate['issuer']);
-        $this->assertNull($lmsTemplate['client_id']);
-        $this->assertSame(['https://lms.adin-ou.edu.ng/integrations/oidc/callback'], $lmsTemplate['redirect_uris']);
-        $this->assertSame([], $lmsTemplate['post_logout_redirect_uris']);
+        $this->assertInvalid(fn () => app(LocalClientRegistrar::class)->provision('lms'));
+        $this->assertSame(0, OidcClient::query()->count());
+    }
 
-        $libraryTemplate = config('sso-clients.production_templates.clients.elibrary');
-        $this->assertIsArray($libraryTemplate);
-        $this->assertSame('https://eportal.adin-ou.edu.ng', $libraryTemplate['issuer']);
-        $this->assertNull($libraryTemplate['client_id']);
-        $this->assertSame([], $libraryTemplate['redirect_uris']);
-        $this->assertSame([], $libraryTemplate['post_logout_redirect_uris']);
+    public function test_registration_uses_the_configured_name_and_exact_callback(): void
+    {
+        config([
+            'sso-clients.lms.name' => 'Test campus',
+            'sso-clients.lms.redirect_uris' => ['http://localhost:8100/callback'],
+        ]);
+
+        $client = app(LocalClientRegistrar::class)->provision('lms')->client;
+        $this->assertSame('Test campus', $client->name);
+        $this->assertSame(['http://localhost:8100/callback'], $client->redirect_uris);
+    }
+
+    public function test_unconfigured_library_cannot_be_registered(): void
+    {
 
         $encodedConfig = json_encode(config('sso-clients'), JSON_THROW_ON_ERROR);
         $this->assertStringNotContainsString('PRIVATE KEY', $encodedConfig);
@@ -86,7 +91,7 @@ class ClientRegistrationPolicyTest extends TestCase
 
     public function test_two_clients_keep_distinct_identities_secrets_and_redirects(): void
     {
-        config(['sso-clients.local.elibrary' => $this->clientDefinition([
+        config(['sso-clients.elibrary' => $this->clientDefinition([
             'name' => 'Isolated E-Library Policy Fixture',
             'redirect_uris' => ['https://library.example.test/integrations/oidc/callback'],
         ])]);
@@ -106,7 +111,7 @@ class ClientRegistrationPolicyTest extends TestCase
         $this->assertSame(['https://library.example.test/integrations/oidc/callback'], $library->client->redirect_uris);
         $this->assertSame(2, OidcClient::query()->count());
 
-        config(['sso-clients.local.elibrary' => $this->clientDefinition([
+        config(['sso-clients.elibrary' => $this->clientDefinition([
             'name' => 'Isolated E-Library Policy Fixture',
             'redirect_uris' => [self::CALLBACK],
         ])]);
@@ -121,7 +126,7 @@ class ClientRegistrationPolicyTest extends TestCase
     {
         return array_merge([
             'enabled' => true,
-            'template_only' => false,
+
             'name' => 'Synthetic OIDC Client',
             'confidential' => true,
             'redirect_uris' => [self::CALLBACK],

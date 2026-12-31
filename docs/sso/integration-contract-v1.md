@@ -19,7 +19,7 @@
 | Introspection endpoint | `http://localhost:8001/oauth/introspect` |
 | Revocation endpoint | `http://localhost:8001/oauth/revoke` |
 
-Production issuer and callback references are inactive design templates in `config/sso-clients.php`, not approved registrations. M-05 covers authorized inactive deployment only. Pilot activation requires subsequent G4 approval and separate written production change authorization.
+The issuer comes from `OIDC_ISSUER` (defaults to `APP_URL`). The LMS registration uses `OIDC_LMS_CLIENT_NAME` and `OIDC_LMS_REDIRECT_URI`. Keep the existing client name when updating a registration: the registrar looks it up by name. The dashboard link uses `SSO_ROLLOUT_LMS_ENTRY_URL`, not the callback. PHPUnit supplies its own local values.
 
 Supported protocol profile: `response_types_supported = ["code"]`, `grant_types_supported = ["authorization_code"]`, `scopes_supported = ["openid"]`, `id_token_signing_alg_values_supported = ["RS256"]`, `code_challenge_methods_supported = ["S256"]`, `token_endpoint_auth_methods_supported = ["client_secret_basic", "client_secret_post"]`, `subject_types_supported = ["public"]`.
 
@@ -28,9 +28,7 @@ Supported protocol profile: `response_types_supported = ["code"]`, `grant_types_
 | Client | Environment state | Exact redirect URI | Grants | Scopes | Credential handling |
 |---|---|---|---|---|---|
 | Adin LMS | Local confidential client registered through `sso:client:local lms` | `http://localhost:8000/integrations/oidc/callback` | `authorization_code` | `openid` | One provider-hashed secret; plaintext only in gitignored local application environment |
-| Adin E-Library | Planned only; not registered in the local portal database | None until E-Library is developed and approved | `authorization_code` template | `openid` template | None generated |
-| Production LMS | Inactive reference template | `https://lms.adin-ou.edu.ng/integrations/oidc/callback` | Planned `authorization_code` | Planned `openid` | No client ID or secret generated |
-| Production E-Library | Inactive reference template | None pending approved E-Library URL | Planned `authorization_code` | Planned `openid` | No client ID or secret generated |
+| Adin E-Library | Planned only; not configured or registered | None | None | None | None generated |
 
 Registration rules: confidential client authentication is required; redirect URIs are exact absolute URIs with no wildcards, host-only matching, fragments or userinfo; local HTTP is accepted only for loopback hosts; each client has a distinct client ID, hashed secret and redirect URI; shared redirect URIs between clients are rejected; browser authorization redirects contain only `code` and `state`. At most one active registration is allowed per client key in the local registrar. Provider signing private keys remain provider-owned and are never shared with clients. Client secrets and private keys are excluded from this contract and from evidence.
 

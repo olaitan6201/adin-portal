@@ -11,28 +11,16 @@ class ClientRegistrationPolicy
     /**
      * @return array{key: string, name: string, redirect_uris: list<string>, post_logout_redirect_uris: list<string>, grant_types: list<string>, scopes: list<string>}
      */
-    public function definition(string $key, ?string $environment = null): array
+    public function definition(string $key): array
     {
-        $environment ??= (string) config('app.env');
-        $allowed = (array) config('sso-clients.allowed_environments', []);
-
-        if (! in_array($environment, $allowed, true)) {
-            throw new InvalidArgumentException('Client registration is only enabled in approved nonproduction environments.');
-        }
-
-        $definitions = (array) config('sso-clients.local', []);
-        $definition = $definitions[$key] ?? null;
+        $definition = config('sso-clients')[$key] ?? null;
 
         if (! is_array($definition)) {
-            throw new InvalidArgumentException("Unknown local SSO client [{$key}].");
+            throw new InvalidArgumentException("Unknown SSO client [{$key}].");
         }
 
         if (($definition['enabled'] ?? false) !== true) {
-            throw new InvalidArgumentException("Local SSO client [{$key}] is planned or disabled and cannot be registered.");
-        }
-
-        if (($definition['template_only'] ?? false) !== false) {
-            throw new InvalidArgumentException("Local SSO client [{$key}] is a template only and cannot be registered.");
+            throw new InvalidArgumentException("SSO client [{$key}] is disabled.");
         }
 
         if (($definition['confidential'] ?? false) !== true) {
@@ -44,12 +32,12 @@ class ClientRegistrationPolicy
             throw new InvalidArgumentException('OIDC client registration requires a name.');
         }
 
-        $redirectUris = $this->uris($definition['redirect_uris'] ?? null, $environment);
+        $redirectUris = $this->uris($definition['redirect_uris'] ?? null);
         if ($redirectUris === []) {
             throw new InvalidArgumentException('OIDC client registration requires at least one exact redirect URI.');
         }
 
-        $postLogoutUris = $this->uris($definition['post_logout_redirect_uris'] ?? [], $environment);
+        $postLogoutUris = $this->uris($definition['post_logout_redirect_uris'] ?? []);
         if (($definition['grant_types'] ?? null) !== ['authorization_code']) {
             throw new InvalidArgumentException('OIDC clients may only use the authorization_code grant.');
         }
@@ -71,7 +59,7 @@ class ClientRegistrationPolicy
     /**
      * @return list<string>
      */
-    private function uris(mixed $uris, string $environment): array
+    private function uris(mixed $uris): array
     {
         if (! is_array($uris)) {
             throw new InvalidArgumentException('Registered URIs must be an array.');
@@ -104,7 +92,7 @@ class ClientRegistrationPolicy
                 throw new InvalidArgumentException('Registered URIs must use HTTP or HTTPS.');
             }
 
-            if ($scheme === 'http' && (! in_array($host, self::LOCAL_HOSTS, true) || ! in_array($environment, ['local', 'testing'], true))) {
+            if ($scheme === 'http' && (! in_array($host, self::LOCAL_HOSTS, true) || ! app()->environment('local', 'testing'))) {
                 throw new InvalidArgumentException('HTTP callback URIs are allowed only for localhost in approved nonproduction environments.');
             }
 
