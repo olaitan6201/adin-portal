@@ -2,23 +2,22 @@
 
 namespace App\Console\Commands;
 
-use App\Services\Sso\LocalClientRegistrar;
+use App\Services\Sso\ClientRegistrar;
 use Illuminate\Console\Command;
 use InvalidArgumentException;
 use Laravel\Passport\Client;
 
-class RegisterLocalSsoClient extends Command
+class RegisterSsoClient extends Command
 {
-    protected $signature = 'sso:client:local
-        {key=lms : Local client key from config/sso-clients.php}
+    protected $signature = 'sso:client:register
+        {key=lms : Client key from config/sso-clients.php}
         {--rotate-secret : Replace the stored client secret}
         {--credential-file= : Path receiving generated credentials (0600); required for this command}';
 
-    protected $description = 'Provision an enabled local OIDC client without printing client secrets';
+    protected $description = 'Provision an enabled OIDC client without printing client secrets';
 
-    public function handle(LocalClientRegistrar $registrar): int
+    public function handle(ClientRegistrar $registrar): int
     {
-
         $path = $this->option('credential-file');
         if (! is_string($path) || $path === '') {
             $this->error('Pass --credential-file=<path>; client secrets are never printed to console output.');
@@ -56,7 +55,7 @@ class RegisterLocalSsoClient extends Command
         }
 
         $this->info(sprintf(
-            '%s local OIDC client [%s]: %s',
+            '%s OIDC client [%s]: %s',
             $registration->created ? 'Created' : 'Ensured',
             (string) $this->argument('key'),
             (string) $client->getKey(),

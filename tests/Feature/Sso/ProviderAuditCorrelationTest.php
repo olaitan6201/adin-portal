@@ -6,7 +6,7 @@ use App\Enums\Sso\SsoAuditEventType;
 use App\Enums\Sso\SsoAuditOutcome;
 use App\Models\SsoAuditEvent;
 use App\Models\User;
-use App\Services\Sso\LocalClientRegistrar;
+use App\Services\Sso\ClientRegistrar;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Artisan;
 use Illuminate\Support\Facades\Auth;
@@ -66,7 +66,7 @@ class ProviderAuditCorrelationTest extends TestCase
     {
         $student = $this->createSyntheticStudent();
         $user = $student['user'];
-        $registration = app(LocalClientRegistrar::class)->provision('lms');
+        $registration = app(ClientRegistrar::class)->provision('lms');
         $client = $registration->client;
         $client->plainSecret = $registration->plainSecret;
         $correlation = 'syn-corr-audit-0001';

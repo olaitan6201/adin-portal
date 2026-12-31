@@ -3,7 +3,7 @@
 namespace Tests\Feature\Sso;
 
 use Admin9\OidcServer\Services\TokenVerifier;
-use App\Services\Sso\LocalClientRegistrar;
+use App\Services\Sso\ClientRegistrar;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\DB;
 use Tests\Support\CreatesSyntheticStudentSsoFixtures;
@@ -31,7 +31,7 @@ class OidcClientAudienceIsolationTest extends TestCase
     public function test_wrong_secret_and_other_client_cannot_redeem_lms_code(): void
     {
         $student = $this->createSyntheticStudent();
-        $registration = app(LocalClientRegistrar::class)->provision('lms');
+        $registration = app(ClientRegistrar::class)->provision('lms');
         $lmsClient = $registration->client;
         $libraryClient = $this->createSsoClient(self::LIBRARY_CALLBACK, 'Synthetic Library Reference Client');
         $verifier = bin2hex(random_bytes(32));
@@ -68,7 +68,7 @@ class OidcClientAudienceIsolationTest extends TestCase
 
     public function test_lms_client_receives_only_lms_audience(): void
     {
-        $registration = app(LocalClientRegistrar::class)->provision('lms');
+        $registration = app(ClientRegistrar::class)->provision('lms');
         $lmsClient = $registration->client;
         $lmsClient->plainSecret = $registration->plainSecret;
         $libraryClient = $this->createSsoClient(self::LIBRARY_CALLBACK, 'Synthetic Library Reference Client');
@@ -88,7 +88,7 @@ class OidcClientAudienceIsolationTest extends TestCase
 
     public function test_reference_client_receives_only_its_own_audience(): void
     {
-        $registration = app(LocalClientRegistrar::class)->provision('lms');
+        $registration = app(ClientRegistrar::class)->provision('lms');
         $lmsClientId = (string) $registration->client->getKey();
         $libraryClient = $this->createSsoClient(self::LIBRARY_CALLBACK, 'Synthetic Library Reference Client');
         $student = $this->createSyntheticStudent();

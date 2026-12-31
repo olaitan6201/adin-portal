@@ -27,10 +27,10 @@ Supported protocol profile: `response_types_supported = ["code"]`, `grant_types_
 
 | Client | Environment state | Exact redirect URI | Grants | Scopes | Credential handling |
 |---|---|---|---|---|---|
-| Adin LMS | Local confidential client registered through `sso:client:local lms` | `http://localhost:8000/integrations/oidc/callback` | `authorization_code` | `openid` | One provider-hashed secret; plaintext only in gitignored local application environment |
+| Adin LMS | Confidential client registered through `sso:client:register lms --credential-file=<path>` | `http://localhost:8000/integrations/oidc/callback` | `authorization_code` | `openid` | One provider-hashed secret; plaintext only in gitignored local application environment |
 | Adin E-Library | Planned only; not configured or registered | None | None | None | None generated |
 
-Registration rules: confidential client authentication is required; redirect URIs are exact absolute URIs with no wildcards, host-only matching, fragments or userinfo; local HTTP is accepted only for loopback hosts; each client has a distinct client ID, hashed secret and redirect URI; shared redirect URIs between clients are rejected; browser authorization redirects contain only `code` and `state`. At most one active registration is allowed per client key in the local registrar. Provider signing private keys remain provider-owned and are never shared with clients. Client secrets and private keys are excluded from this contract and from evidence.
+Registration rules: confidential client authentication is required; redirect URIs are exact absolute URIs with no wildcards, host-only matching, fragments or userinfo; local HTTP is accepted only for loopback hosts; each client has a distinct client ID, hashed secret and redirect URI; shared redirect URIs between clients are rejected; browser authorization redirects contain only `code` and `state`. At most one active registration is allowed per client key in the registrar. Provider signing private keys remain provider-owned and are never shared with clients. Client secrets and private keys are excluded from this contract and from evidence.
 
 ## 3. Subject and allowed claims
 
