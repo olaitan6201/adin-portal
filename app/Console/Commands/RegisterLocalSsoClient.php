@@ -18,11 +18,6 @@ class RegisterLocalSsoClient extends Command
 
     public function handle(LocalClientRegistrar $registrar): int
     {
-        if (! in_array(app()->environment(), (array) config('sso-clients.allowed_environments', []), true)) {
-            $this->error('Local SSO client registration is disabled outside approved nonproduction environments.');
-
-            return self::FAILURE;
-        }
 
         $path = $this->option('credential-file');
         if (! is_string($path) || $path === '') {

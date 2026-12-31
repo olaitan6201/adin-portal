@@ -19,10 +19,7 @@ class ProviderRolloutPolicyTest extends TestCase
     {
         $this->assertFalse((bool) config('sso-rollout.applications.lms.enabled'));
         $this->assertSame([], (array) config('sso-rollout.applications.lms.cohort_ids'));
-        $this->assertFalse((bool) config('sso-rollout.applications.elibrary.implemented'));
-        $this->assertFalse((bool) config('sso-rollout.applications.elibrary.enabled'));
-        $this->assertNull(config('sso-rollout.applications.elibrary.entry_url'));
-        $this->assertSame([], (array) config('sso-rollout.applications.elibrary.cohort_ids'));
+        $this->assertNull(config('sso-rollout.applications.elibrary'));
 
         $cohort = $this->syntheticRolloutCohort();
         $policy = app(ApplicationRolloutPolicy::class);

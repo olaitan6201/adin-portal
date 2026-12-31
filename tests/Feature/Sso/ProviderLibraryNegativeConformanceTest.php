@@ -71,9 +71,8 @@ class ProviderLibraryNegativeConformanceTest extends TestCase
 
     public function test_isolated_library_reference_client_cannot_cross_redeem_or_share_lms_audience(): void
     {
-        config(['sso-clients.local.elibrary' => [
+        config(['sso-clients.elibrary' => [
             'enabled' => true,
-            'template_only' => false,
             'name' => 'Synthetic Negative Library Reference Client',
             'confidential' => true,
             'redirect_uris' => [self::LIBRARY_CALLBACK],

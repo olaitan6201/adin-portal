@@ -19,6 +19,10 @@ class LocalClientRegistrar
 
     public function provision(string $key, bool $rotateSecret = false): LocalClientRegistration
     {
+        if (! app()->environment('local', 'testing')) {
+            throw new InvalidArgumentException('Local SSO client registration is disabled outside local and testing environments.');
+        }
+
         $definition = $this->policy->definition($key);
         $this->assertIndependentRedirects($key, $definition);
 
@@ -90,7 +94,7 @@ class LocalClientRegistrar
      */
     private function assertIndependentRedirects(string $key, array $definition): void
     {
-        foreach ((array) config('sso-clients.local', []) as $otherKey => $other) {
+        foreach ((array) config('sso-clients', []) as $otherKey => $other) {
             if ($otherKey === $key || ! is_array($other) || ($other['enabled'] ?? false) !== true) {
                 continue;
             }

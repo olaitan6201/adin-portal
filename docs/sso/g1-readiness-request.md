@@ -20,12 +20,12 @@ The E-Portal provider team requests receiving-lead review of contract version `1
 | Reference-client conformance | `php artisan test --compact tests/Feature/Sso/ProviderReferenceClientConformanceTest.php` |
 | Negative E-Library conformance | `php artisan test --compact tests/Feature/Sso/ProviderLibraryNegativeConformanceTest.php` |
 | Provider policy regression | Existing `tests/Feature/Sso/` provider, eligibility, registration, trust, audience, ambiguity and staff regression tests |
-| Registration matrix | Contract section 2; local LMS only registered; E-Library unregistered/design-only; production templates inactive |
+| Registration matrix | Contract section 2; LMS only, E-Library unregistered/design-only |
 | Secret redaction check | Contract, fixtures and evidence contain no client secrets, private keys, raw tokens or personal records; automated contract test verifies required sections and secret-pattern absence |
 
 ## E-Library receiving design — EL-01 through EL-08
 
-This is a proposal for a future application, not receiving-lead acceptance. There is no E-Library runtime, local account store, callback, client registration or launch cohort. Keep `config/sso-clients.php` template-only and `config/sso-rollout.php` disabled. The provider's negative tests demonstrate isolation, not a working library.
+This is a proposal for a future application, not receiving-lead acceptance. There is no E-Library runtime, local account store, callback, client registration or launch cohort. Leave E-Library out of client registration and rollout configuration until it exists. The provider's negative tests demonstrate isolation, not a working library.
 
 | Ticket | Required future behavior | Evidence to collect from the future client |
 |---|---|---|
