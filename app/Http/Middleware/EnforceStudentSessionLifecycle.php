@@ -10,6 +10,7 @@ use App\Enums\UserRole;
 use App\Models\User;
 use App\Services\Sso\SsoAuditRecorder;
 use App\Services\Sso\StudentEligibilityService;
+use App\Services\Sso\StudentIdentity;
 use App\Services\Sso\StudentSessionLifecycle;
 use Closure;
 use Illuminate\Http\Request;
@@ -67,6 +68,8 @@ class EnforceStudentSessionLifecycle
             if ($eligibility->status === StudentEligibilityStatus::TemporaryUnavailable) {
                 return response('Student eligibility is temporarily unavailable.', 503);
             }
+
+            $request->attributes->set(StudentIdentity::class, $eligibility->identity);
         }
 
         $this->lifecycle->touch($request);
