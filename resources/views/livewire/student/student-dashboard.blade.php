@@ -31,6 +31,27 @@
         </div>
     </div>
 
+    @if (! empty($applicationLinks))
+        <div class="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm">
+            <div class="flex flex-col justify-between gap-4 sm:flex-row sm:items-center">
+                <div>
+                    <h2 class="text-base font-bold text-slate-900">Learning Platforms</h2>
+                    <p class="mt-1 text-xs text-slate-500">
+                        Continue to an approved university application with your existing E-Portal account.
+                    </p>
+                </div>
+                <div class="flex flex-wrap gap-2.5">
+                    @foreach ($applicationLinks as $application)
+                        <a href="{{ $application['url'] }}" rel="noopener"
+                           class="inline-flex items-center rounded-xl border border-[#075B38] bg-emerald-50 px-4 py-2 text-xs font-bold text-[#075B38] hover:bg-emerald-100">
+                            Open {{ $application['label'] }} ↗
+                        </a>
+                    @endforeach
+                </div>
+            </div>
+        </div>
+    @endif
+
     {{-- Tuition Ledger Summary --}}
     <div class="grid grid-cols-1 gap-4 sm:grid-cols-3">
         <div class="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
