@@ -19,7 +19,7 @@
 | Introspection endpoint | `http://localhost:8001/oauth/introspect` |
 | Revocation endpoint | `http://localhost:8001/oauth/revoke` |
 
-Production issuer and callback references are inactive design templates in `config/sso-clients.php` and are gated by M-05 after G4 with written production change authorization. They are not approved registration values in this local contract.
+Production issuer and callback references are inactive design templates in `config/sso-clients.php`, not approved registrations. M-05 covers authorized inactive deployment only. Pilot activation requires subsequent G4 approval and separate written production change authorization.
 
 Supported protocol profile: `response_types_supported = ["code"]`, `grant_types_supported = ["authorization_code"]`, `scopes_supported = ["openid"]`, `id_token_signing_alg_values_supported = ["RS256"]`, `code_challenge_methods_supported = ["S256"]`, `token_endpoint_auth_methods_supported = ["client_secret_basic", "client_secret_post"]`, `subject_types_supported = ["public"]`.
 
@@ -42,13 +42,13 @@ The external identity is the pair `(issuer, sub)`. For this contract version the
 - Correspondence: the provider computes it from the immutable E-Portal user primary key. Clients must not parse the subject format or infer a student ID from it. Identity resolution must use the validated assertion and the provider-approved mapping path; browser-supplied identifiers are never trusted.
 - Stability: independent of email, name, matriculation number, account display changes and issuer path formatting. Subject strategy changes require a controlled migration before rollout.
 
-The ID token contains exactly these claims and no profile claims:
+The ID token contains exactly these claims and no profile claims. All three timestamps are integer Unix seconds:
 
 | Claim | Meaning |
 |---|---|
 | `iss` | Configured canonical issuer |
 | `sub` | Opaque subject described above |
-| `aud` | Array containing only the intended receiving client ID |
+| `aud` | A single string equal to the intended receiving client ID on the wire. Some JWT libraries normalize it to a one-element list. |
 | `nonce` | Exact nonce supplied by the client for this transaction |
 | `auth_time` | Provider authentication timestamp |
 | `iat` | Token issue time |
@@ -72,7 +72,7 @@ Eligibility is granted only when all facts agree:
 | `student_records.matric_number` | Issued and non-blank | Matriculation missing |
 | `applications.status`, `applications.cleared_at`, `clearance_records.cleared_at` | Status is `cleared`/`enrolled` and both cleared timestamps are present and agreeing | Clearance incomplete or conflicting |
 
-Eligibility is re-evaluated at authorization, consent/resume, token redemption and UserInfo. Authoritative source changes surface on the next evaluation; no eligibility cache is used. One-to-many course-registration rows do not establish eligibility. Unknown, missing or contradictory facts deny. Source/database failure returns a controlled temporary-unavailable outcome and fails closed.
+Eligibility is re-evaluated at authorization, consent/resume, token redemption and UserInfo. EP-08 also requires an enabled application, a matching client, an approved entry destination and current membership in an enabled cohort at each boundary. Rollout denial uses the same protocol errors as ineligibility. Neither the cohort nor the eligibility record is an identity claim. Authoritative source changes surface on the next evaluation; no eligibility cache is used. One-to-many course-registration rows do not establish eligibility. Unknown, missing or contradictory facts deny. Source/database failure returns a controlled temporary-unavailable outcome and fails closed.
 
 ## 5. Controlled error categories
 
@@ -118,6 +118,6 @@ Evidence records sanitized results only; no raw tokens, authorization codes, cli
 - Clients implement OIDC authorization-code flow with PKCE `S256`, exact redirect URI matching, confidential client authentication, strict issuer/audience/expiry/signature/nonce/state validation and single-use code handling.
 - Clients refresh signing keys through the discovery/JWKS contract and reject assertions whose signature or claims cannot be verified.
 - Clients rely only on `sub` plus approved authoritative correspondence for identity resolution; no email or matriculation-number matching, no automatic first-login provisioning without separate approval, and no duplicate local accounts.
-- Client clocks must allow only bounded skew consistent with token lifetime; token lifetimes are provider-configured (`OIDC_ID_TOKEN_TTL`/`OIDC_ACCESS_TOKEN_TTL`, local default 900 seconds).
+- Client clocks must allow only bounded skew consistent with token lifetime. The installed provider uses the access token expiry for ID tokens (`OIDC_ACCESS_TOKEN_TTL`, local default 900 seconds); `OIDC_ID_TOKEN_TTL` does not enforce a separate lifetime in this version.
 - Error bodies and redirects are parsed by category; internal details are not displayed to students.
 - Local HTTP loopback endpoints are development-only; approved non-local deployments require HTTPS issuer/callbacks and M-05 production change controls.

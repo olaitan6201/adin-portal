@@ -30,7 +30,7 @@ Independent G1 approval is a separate gate and is not claimed complete by this r
 1. Contract version and compatibility assumptions are accepted by both receiving leads.
 2. Local reference-client conformance results are complete and reproducible.
 3. No E-Library implementation or registration has been implied by design-only compatibility review.
-4. Lifecycle interfaces listed as planned are understood as EP-06 deliverables, not existing guarantees.
+4. The EP-06 local lifecycle contract (`lifecycle-contract-v1.md`) and EP-07/08 operations runbook (`operations-runbook-v1.md`) are understood: logout affects the current portal browser session, and application rollout is disabled by default. Cross-client session termination is not guaranteed.
 5. Any production rollout remains gated by M-05/G4 and separate written production change authorization.
 
 **Independent approval record:** pending; to be completed by designated G1 approvers outside this local session.

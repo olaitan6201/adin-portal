@@ -32,7 +32,7 @@ return [
 
     'production_templates' => [
         'active' => false,
-        'gated_by' => 'M-05 after G4 and recorded production change authorization',
+        'gated_by' => 'M-05 inactive deployment only; pilot activation requires subsequent G4 and separate written production change authorization',
         'rules' => [
             'confidential' => true,
             'grant_types' => ['authorization_code'],
