@@ -6,7 +6,6 @@ use App\Enums\UserRole;
 use App\Models\User;
 use Firebase\JWT\JWK;
 use Firebase\JWT\JWT;
-use Firebase\JWT\Key;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Schema;
@@ -62,9 +61,7 @@ class ProviderReferenceClientConformanceTest extends TestCase
             ->assertJsonPath('jwks_uri', rtrim((string) config('oidc-server.issuer'), '/').'/.well-known/jwks.json');
 
         $keySet = JWK::parseKeySet($this->getJson('/.well-known/jwks.json')->json(), 'RS256');
-        $signingKey = reset($keySet);
-        $this->assertInstanceOf(Key::class, $signingKey);
-        $claims = (array) JWT::decode((string) $tokenResponse->json('id_token'), $signingKey);
+        $claims = (array) JWT::decode((string) $tokenResponse->json('id_token'), $keySet);
         $claimNames = array_keys($claims);
         sort($claimNames);
 
