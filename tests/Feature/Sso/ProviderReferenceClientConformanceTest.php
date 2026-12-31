@@ -70,7 +70,10 @@ class ProviderReferenceClientConformanceTest extends TestCase
 
         $this->assertSame(['aud', 'auth_time', 'exp', 'iat', 'iss', 'nonce', 'sub'], $claimNames);
         $this->assertSame($discovery->json('issuer'), $claims['iss']);
-        $this->assertSame([(string) $client->getKey()], (array) $claims['aud']);
+        $this->assertSame((string) $client->getKey(), $claims['aud']);
+        $this->assertIsInt($claims['iat']);
+        $this->assertIsInt($claims['exp']);
+        $this->assertIsInt($claims['auth_time']);
         $this->assertSame($nonce, $claims['nonce']);
         $this->assertSame($student['user']->getOidcSubject(), $claims['sub']);
         $this->assertMatchesRegularExpression('/\Aadin-u-[a-f0-9]{64}\z/', $claims['sub']);
