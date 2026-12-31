@@ -23,6 +23,7 @@ class EligibilityAwareAuthorizationFlow extends AuthorizationFlow
         AuthorizationContext $contexts,
         AuthenticationRecorder $recorder,
         private SsoAuditRecorder $audit,
+        private ApplicationRolloutPolicy $rollout,
     ) {
         parent::__construct($server, $eligibilityTransactions, $contexts, $recorder);
     }
@@ -69,6 +70,22 @@ class EligibilityAwareAuthorizationFlow extends AuthorizationFlow
                 'temporarily_unavailable',
                 'Student eligibility is temporarily unavailable.'
             );
+        }
+
+        $activation = $this->rollout->activateForClient(
+            $clientId ?? '',
+            $eligibility->identity?->cohortId,
+        );
+        if (! $activation->allowed) {
+            $this->audit->record(
+                SsoAuditEventType::AuthorizationDenied,
+                SsoAuditOutcome::Denied,
+                $subject,
+                $clientId,
+                $activation->reason ?? 'application_not_enabled',
+            );
+
+            return parent::deny($request, $id);
         }
 
         $response = parent::advance($request, $id, $approved);

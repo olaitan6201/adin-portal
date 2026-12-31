@@ -52,6 +52,14 @@ class PortalAuthCodeGrant extends AuthCodeGrant
             );
         }
 
+        $activation = app(ApplicationRolloutPolicy::class)->activateForClient(
+            (string) $client->getIdentifier(),
+            $eligibility->identity?->cohortId,
+        );
+        if (! $activation->allowed) {
+            throw OAuthServerException::invalidGrant('Student application access is not enabled.');
+        }
+
         $accessToken = $this->accessTokenRepository->getNewToken($client, $scopes, $userIdentifier);
         $accessToken->setExpiryDateTime((new DateTimeImmutable)->add($accessTokenTTL));
         $accessToken->setPrivateKey($this->privateKey);

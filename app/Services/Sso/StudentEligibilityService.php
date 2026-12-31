@@ -102,9 +102,11 @@ class StudentEligibilityService
             return StudentEligibilityResult::denied($clearanceResult);
         }
 
-        return StudentEligibilityResult::eligible(
-            new StudentIdentity((int) $user->getKey(), (int) $record->student_record_id)
-        );
+        return StudentEligibilityResult::eligible(new StudentIdentity(
+            (int) $user->getKey(),
+            (int) $record->student_record_id,
+            $record->cohort_id === null ? null : (int) $record->cohort_id,
+        ));
     }
 
     private function projectionQuery(User $user): Builder
@@ -118,6 +120,7 @@ class StudentEligibilityService
                 'student_records.application_id',
                 'student_records.matric_number',
                 'student_records.academic_status',
+                'student_records.cohort_id',
                 'applications.user_id as application_user_id',
                 'applications.status as application_status',
                 'applications.cleared_at as application_cleared_at',

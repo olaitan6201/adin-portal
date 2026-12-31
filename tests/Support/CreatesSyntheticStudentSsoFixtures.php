@@ -7,6 +7,7 @@ use App\Enums\UserRole;
 use App\Models\AcademicSession;
 use App\Models\Application;
 use App\Models\ClearanceRecord;
+use App\Models\Cohort;
 use App\Models\Course;
 use App\Models\CourseRegistration;
 use App\Models\Department;
@@ -52,10 +53,12 @@ trait CreatesSyntheticStudentSsoFixtures
             ['name' => '2026/2027'],
             ['short_year' => '26', 'is_current' => true, 'admissions_open' => true]
         );
+        $cohort = $this->syntheticRolloutCohort();
 
         $application = Application::create(array_merge([
             'user_id' => $user->id,
             'academic_session_id' => $session->id,
+            'cohort_id' => $cohort->id,
             'first_choice_programme_id' => $programme->id,
             'approved_programme_id' => $programme->id,
             'first_name' => 'Synthetic',
@@ -80,6 +83,7 @@ trait CreatesSyntheticStudentSsoFixtures
             'application_id' => $application->id,
             'programme_id' => $programme->id,
             'entry_session_id' => $session->id,
+            'cohort_id' => $cohort->id,
             'matric_number' => 'SYN-MAT-'.(++self::$matricSequence),
             'current_level' => 100,
             'academic_status' => 'active',
@@ -92,7 +96,21 @@ trait CreatesSyntheticStudentSsoFixtures
             'studentRecord' => $studentRecord,
             'programme' => $programme,
             'session' => $session,
+            'cohort' => $cohort,
         ];
+    }
+
+    protected function syntheticRolloutCohort(): Cohort
+    {
+        $session = AcademicSession::firstOrCreate(
+            ['name' => '2026/2027'],
+            ['short_year' => '26', 'is_current' => true, 'admissions_open' => true]
+        );
+
+        return Cohort::firstOrCreate(
+            ['academic_session_id' => $session->id, 'code' => 'SYN-ROLLOUT'],
+            ['name' => 'Synthetic Rollout Cohort', 'is_active' => true]
+        );
     }
 
     protected function registerSyntheticCourse(StudentRecord $studentRecord, string $code = 'CSC101'): CourseRegistration

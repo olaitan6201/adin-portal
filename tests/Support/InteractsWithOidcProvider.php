@@ -18,6 +18,29 @@ trait InteractsWithOidcProvider
         config(['session.driver' => 'database']);
         $this->stateStore = new InMemoryAtomicStateStore;
         $this->app->instance(AtomicStateStore::class, $this->stateStore);
+        $this->configureSyntheticRollout();
+    }
+
+    protected function configureSyntheticRollout(): void
+    {
+        $cohort = $this->syntheticRolloutCohort();
+        config([
+            'sso-rollout.applications.lms.implemented' => true,
+            'sso-rollout.applications.lms.enabled' => true,
+            'sso-rollout.applications.lms.client_names' => ['Adin LMS (local)', 'Synthetic LMS Reference Client'],
+            'sso-rollout.applications.lms.client_ids' => [],
+            'sso-rollout.applications.lms.cohort_ids' => [$cohort->id],
+            'sso-rollout.applications.lms.entry_url' => 'http://localhost:8000/',
+            'sso-rollout.applications.elibrary.implemented' => true,
+            'sso-rollout.applications.elibrary.enabled' => true,
+            'sso-rollout.applications.elibrary.client_names' => [
+                'Synthetic Library Reference Client',
+                'Synthetic Negative Library Reference Client',
+            ],
+            'sso-rollout.applications.elibrary.client_ids' => [],
+            'sso-rollout.applications.elibrary.cohort_ids' => [$cohort->id],
+            'sso-rollout.applications.elibrary.entry_url' => 'https://library.example.test/',
+        ]);
     }
 
     protected function createSsoClient(
