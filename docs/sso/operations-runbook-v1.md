@@ -32,7 +32,7 @@ Audit events are stored in `sso_audit_events` with UUIDv7 identifiers, event typ
 | `security_event` | `success` | `session_revoked` | none | Student session revocation marker recorded |
 | `session_terminated` | `success` | `account_unavailable`, `idle_expired`, `absolute_expired`, `revoked`, `eligibility_denied` | none | Student portal session ended by lifecycle enforcement |
 | `logout` | `success` | `oidc_logout`, `portal_logout` | none | Student logout, with client ID when correlated to OIDC logout |
-| `configuration_changed` | `changed` | `client_registered`, `client_updated`, `client_secret_rotated` | `client_key`, `created`, `changed_fields`, `secret_rotated` | Local client registration/rotation change |
+| `configuration_changed` | `changed` | `client_registered`, `client_updated`, `client_secret_rotated` | `client_key`, `created`, `changed_fields`, `secret_rotated` | Client registration/rotation change |
 | `dependency_failure` | `unavailable` | `eligibility_source_unavailable` | `stage`, `attempts`, `retry_delay_ms`, `timeout_ms` | Eligibility dependency failure after bounded attempts/timeout |
 
 ## 3. Safe correlation and redacted logging
@@ -150,7 +150,7 @@ Eligibility evaluation uses one read-only projection query per attempt with a bo
 Rehearsed locally with the `lms` client and synthetic fixtures:
 
 1. Confirm the receiving client and provider operator are ready to update configuration atomically.
-2. Run `php artisan sso:client:local lms --rotate-secret --credential-file=<path-outside-repository>`.
+2. Run `php artisan sso:client:register lms --rotate-secret --credential-file=<path-outside-repository>`.
 3. Read the generated credential file (mode 0600), update the receiving client's local secret configuration, and delete the credential file after secure transfer when no longer needed.
 4. Verify the old secret is rejected with HTTP 401 `invalid_client`; verify a fresh authorization-code exchange succeeds with the new secret.
 5. Confirm audit event `configuration_changed` with reason `client_secret_rotated` and metadata `secret_rotated: true`; verify no secret appears in console output, audit rows or logs.

@@ -10,19 +10,15 @@ use InvalidArgumentException;
 use Laravel\Passport\Client;
 use Laravel\Passport\ClientRepository;
 
-class LocalClientRegistrar
+class ClientRegistrar
 {
     public function __construct(
         private ClientRegistrationPolicy $policy,
         private SsoAuditRecorder $audit,
     ) {}
 
-    public function provision(string $key, bool $rotateSecret = false): LocalClientRegistration
+    public function provision(string $key, bool $rotateSecret = false): ClientRegistration
     {
-        if (! app()->environment('local', 'testing')) {
-            throw new InvalidArgumentException('Local SSO client registration is disabled outside local and testing environments.');
-        }
-
         $definition = $this->policy->definition($key);
         $this->assertIndependentRedirects($key, $definition);
 
@@ -40,7 +36,7 @@ class LocalClientRegistrar
             $client->refresh();
             $this->recordChange($client, 'client_registered', $key, ['client_key' => $key, 'created' => true]);
 
-            return new LocalClientRegistration($client, true, $plainSecret);
+            return new ClientRegistration($client, true, $plainSecret);
         }
 
         $client->forceFill([
@@ -74,7 +70,7 @@ class LocalClientRegistrar
             ]);
         }
 
-        return new LocalClientRegistration($client, false, $plainSecret);
+        return new ClientRegistration($client, false, $plainSecret);
     }
 
     private function recordChange(Client $client, string $reason, string $key, array $metadata): void

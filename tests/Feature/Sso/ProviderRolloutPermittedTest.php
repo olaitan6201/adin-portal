@@ -4,7 +4,7 @@ namespace Tests\Feature\Sso;
 
 use App\Enums\Sso\SsoAuditEventType;
 use App\Models\SsoAuditEvent;
-use App\Services\Sso\LocalClientRegistrar;
+use App\Services\Sso\ClientRegistrar;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Tests\Support\CreatesSyntheticStudentSsoFixtures;
 use Tests\Support\InteractsWithOidcProvider;
@@ -28,7 +28,7 @@ class ProviderRolloutPermittedTest extends TestCase
 
     public function test_permitted_synthetic_student_completes_lms_rollout_flow(): void
     {
-        $registration = app(LocalClientRegistrar::class)->provision('lms');
+        $registration = app(ClientRegistrar::class)->provision('lms');
         $client = $registration->client;
         $client->plainSecret = $registration->plainSecret;
         $student = $this->createSyntheticStudent();

@@ -2,7 +2,7 @@
 
 namespace Tests\Feature\Sso;
 
-use App\Services\Sso\LocalClientRegistrar;
+use App\Services\Sso\ClientRegistrar;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\DB;
 use Tests\Support\CreatesSyntheticStudentSsoFixtures;
@@ -26,7 +26,7 @@ class OidcClientTrustPolicyTest extends TestCase
     public function test_unregistered_or_mismatched_redirect_uris_are_rejected_without_issuing_codes(): void
     {
         $student = $this->createSyntheticStudent();
-        $registration = app(LocalClientRegistrar::class)->provision('lms');
+        $registration = app(ClientRegistrar::class)->provision('lms');
         $client = $registration->client;
         $verifier = bin2hex(random_bytes(32));
         $state = bin2hex(random_bytes(16));
@@ -64,7 +64,7 @@ class OidcClientTrustPolicyTest extends TestCase
     public function test_browser_authorization_redirect_carries_only_code_and_state(): void
     {
         $student = $this->createSyntheticStudent();
-        $registration = app(LocalClientRegistrar::class)->provision('lms');
+        $registration = app(ClientRegistrar::class)->provision('lms');
         $client = $registration->client;
         $verifier = bin2hex(random_bytes(32));
         $state = bin2hex(random_bytes(16));

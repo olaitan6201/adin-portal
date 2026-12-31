@@ -55,9 +55,9 @@ class ProviderClientCredentialRotationTest extends TestCase
         parent::tearDown();
     }
 
-    public function test_local_client_secret_rotation_rejects_old_secret_and_audits_change_without_leaking(): void
+    public function test_client_secret_rotation_rejects_old_secret_and_audits_change_without_leaking(): void
     {
-        $created = Artisan::call('sso:client:local', [
+        $created = Artisan::call('sso:client:register', [
             'key' => 'lms',
             '--credential-file' => $this->firstCredentialPath,
         ]);
@@ -80,7 +80,7 @@ class ProviderClientCredentialRotationTest extends TestCase
         );
         $this->redeemCode($client, $initialCode, $initialVerifier, self::CALLBACK)->assertOk();
 
-        $rotated = Artisan::call('sso:client:local', [
+        $rotated = Artisan::call('sso:client:register', [
             'key' => 'lms',
             '--rotate-secret' => true,
             '--credential-file' => $this->secondCredentialPath,

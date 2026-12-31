@@ -3,8 +3,8 @@
 namespace Tests\Feature\Sso;
 
 use Admin9\OidcServer\Models\OidcClient;
+use App\Services\Sso\ClientRegistrar;
 use App\Services\Sso\ClientRegistrationPolicy;
-use App\Services\Sso\LocalClientRegistrar;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Artisan;
 use Illuminate\Support\Facades\Hash;
@@ -43,13 +43,17 @@ class ClientRegistrationPolicyTest extends TestCase
         }
     }
 
-    public function test_registrar_refuses_to_write_outside_local_and_testing(): void
+    public function test_registration_requires_https_outside_local_and_testing(): void
     {
-        $this->app['env'] = 'unapproved';
-        config(['sso-clients.lms.redirect_uris' => ['https://lms.example.test/callback']]);
-
-        $this->assertInvalid(fn () => app(LocalClientRegistrar::class)->provision('lms'));
+        $this->app['env'] = 'fixture';
+        $registrar = app(ClientRegistrar::class);
+        $this->assertInvalid(fn () => $registrar->provision('lms'));
         $this->assertSame(0, OidcClient::query()->count());
+
+        $callback = 'https://lms.example.test/callback';
+        config(['sso-clients.lms.redirect_uris' => [$callback]]);
+        $registration = $registrar->provision('lms');
+        $this->assertSame([$callback], $registration->client->redirect_uris);
     }
 
     public function test_registration_uses_the_configured_name_and_exact_callback(): void
@@ -59,14 +63,13 @@ class ClientRegistrationPolicyTest extends TestCase
             'sso-clients.lms.redirect_uris' => ['http://localhost:8100/callback'],
         ]);
 
-        $client = app(LocalClientRegistrar::class)->provision('lms')->client;
+        $client = app(ClientRegistrar::class)->provision('lms')->client;
         $this->assertSame('Test campus', $client->name);
         $this->assertSame(['http://localhost:8100/callback'], $client->redirect_uris);
     }
 
     public function test_unconfigured_library_cannot_be_registered(): void
     {
-
         $encodedConfig = json_encode(config('sso-clients'), JSON_THROW_ON_ERROR);
         $this->assertStringNotContainsString('PRIVATE KEY', $encodedConfig);
         $this->assertStringNotContainsString('CLIENT_SECRET=', $encodedConfig);
@@ -75,7 +78,7 @@ class ClientRegistrationPolicyTest extends TestCase
 
         $path = sys_get_temp_dir().'/adin-sso-elibrary-'.bin2hex(random_bytes(6));
         try {
-            $exitCode = Artisan::call('sso:client:local', [
+            $exitCode = Artisan::call('sso:client:register', [
                 'key' => 'elibrary',
                 '--credential-file' => $path,
             ]);
@@ -96,7 +99,7 @@ class ClientRegistrationPolicyTest extends TestCase
             'redirect_uris' => ['https://library.example.test/integrations/oidc/callback'],
         ])]);
 
-        $registrar = app(LocalClientRegistrar::class);
+        $registrar = app(ClientRegistrar::class);
         $lms = $registrar->provision('lms');
         $library = $registrar->provision('elibrary');
 
@@ -126,7 +129,6 @@ class ClientRegistrationPolicyTest extends TestCase
     {
         return array_merge([
             'enabled' => true,
-
             'name' => 'Synthetic OIDC Client',
             'confidential' => true,
             'redirect_uris' => [self::CALLBACK],

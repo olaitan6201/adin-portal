@@ -9,7 +9,7 @@ use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Str;
 use Tests\TestCase;
 
-class LocalClientRegistrationCommandTest extends TestCase
+class ClientRegistrationCommandTest extends TestCase
 {
     use RefreshDatabase;
 
@@ -20,7 +20,7 @@ class LocalClientRegistrationCommandTest extends TestCase
         $path = $this->credentialPath('create');
 
         try {
-            $exitCode = Artisan::call('sso:client:local', [
+            $exitCode = Artisan::call('sso:client:register', [
                 'key' => 'lms',
                 '--credential-file' => $path,
             ]);
@@ -59,12 +59,12 @@ class LocalClientRegistrationCommandTest extends TestCase
         $rotatePath = $this->credentialPath('rotate');
 
         try {
-            Artisan::call('sso:client:local', ['key' => 'lms', '--credential-file' => $createPath]);
+            Artisan::call('sso:client:register', ['key' => 'lms', '--credential-file' => $createPath]);
             $first = $this->parseCredentialFile($createPath);
             $client = OidcClient::query()->sole();
             $clientId = (string) $client->getKey();
 
-            $repeatExit = Artisan::call('sso:client:local', ['key' => 'lms', '--credential-file' => $repeatPath]);
+            $repeatExit = Artisan::call('sso:client:register', ['key' => 'lms', '--credential-file' => $repeatPath]);
             $repeated = OidcClient::query()->sole();
 
             $this->assertSame(0, $repeatExit);
@@ -73,7 +73,7 @@ class LocalClientRegistrationCommandTest extends TestCase
             $this->assertFileDoesNotExist($repeatPath);
             $this->assertTrue(Hash::check((string) $first['OIDC_LMS_CLIENT_SECRET'], (string) $repeated->secret));
 
-            $rotateExit = Artisan::call('sso:client:local', [
+            $rotateExit = Artisan::call('sso:client:register', [
                 'key' => 'lms',
                 '--rotate-secret' => true,
                 '--credential-file' => $rotatePath,

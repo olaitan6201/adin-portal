@@ -3,7 +3,7 @@
 namespace Tests\Feature\Sso;
 
 use Admin9\OidcServer\Models\OidcClient;
-use App\Services\Sso\LocalClientRegistrar;
+use App\Services\Sso\ClientRegistrar;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Artisan;
 use Illuminate\Support\Facades\DB;
@@ -29,11 +29,11 @@ class ProviderLibraryNegativeConformanceTest extends TestCase
         $this->configureOidcProviderState();
     }
 
-    public function test_planned_library_local_registration_is_rejected_without_side_effects(): void
+    public function test_planned_library_registration_is_rejected_without_side_effects(): void
     {
         $path = sys_get_temp_dir().'/adin-library-negative-'.bin2hex(random_bytes(6));
         try {
-            $exitCode = Artisan::call('sso:client:local', [
+            $exitCode = Artisan::call('sso:client:register', [
                 'key' => 'elibrary',
                 '--credential-file' => $path,
             ]);
@@ -51,7 +51,7 @@ class ProviderLibraryNegativeConformanceTest extends TestCase
     public function test_unregistered_library_callback_is_rejected_for_registered_lms_client(): void
     {
         $student = $this->createSyntheticStudent();
-        $client = app(LocalClientRegistrar::class)->provision('lms')->client;
+        $client = app(ClientRegistrar::class)->provision('lms')->client;
         $this->seedFreshAuthentication($student['user']);
         $this->actingAs($student['user'], 'web');
         $query = $this->authorizationQuery(
@@ -80,7 +80,7 @@ class ProviderLibraryNegativeConformanceTest extends TestCase
             'grant_types' => ['authorization_code'],
             'scopes' => ['openid'],
         ]]);
-        $registrar = app(LocalClientRegistrar::class);
+        $registrar = app(ClientRegistrar::class);
         $lms = $registrar->provision('lms');
         $library = $registrar->provision('elibrary');
         $this->assertNotSame((string) $lms->client->getKey(), (string) $library->client->getKey());
