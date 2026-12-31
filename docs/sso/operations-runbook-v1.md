@@ -187,9 +187,21 @@ Operational rotation and compromise recovery:
 - Security revocation: confirm `security_event`/`session_terminated` records, verify old tokens/codes/sessions are denied, and confirm fresh authentication is required.
 - After any incident, capture redacted correlation IDs, event counts and checks performed; do not attach tokens, codes, secrets or personal records to incident notes.
 
+### Application rollout and rollback (EP-08)
+
+The LMS switch defaults off and the cohort list defaults empty. E-Library has no active application or registration. Registration alone does not enable access. For isolated reference tests, use synthetic students and test-only configuration; do not change the real environment to run them.
+
+- `SSO_ROLLOUT_LMS_COHORT_IDS` is a comma-separated list of positive decimal student cohort IDs without whitespace. An empty or malformed list permits no cohort. The current student record determines membership, not a query parameter or the selected dashboard session.
+- `SSO_ROLLOUT_LMS_CLIENT_IDS` identifies the approved client registrations. Names are a local/testing fallback only when IDs are absent. A revoked or ambiguously mapped client is denied.
+- `SSO_ROLLOUT_LMS_ENTRY_URL` is the application entry page, not the authorization callback. Use an approved HTTPS URL without credentials, query or fragment. HTTP loopback is restricted to local/testing. Never put tokens or student information in the link.
+- Rollback: set `SSO_ROLLOUT_LMS_ENABLED=false` in the authorized environment and refresh configuration on every instance, including long-lived workers. Verify the next dashboard render hides the link, authorization and pending consent issue no code, redemption issues no token, and UserInfo denies existing tokens. Check redacted authorization, exchange and UserInfo outcomes. A stale page can still display an old link; the provider checks remain authoritative.
+- This switch does not terminate existing LMS sessions or erase records. Coordinate client-side revocation separately. Do not resume access without the responsible owner's authorization. M-05 is inactive only; G4 and separate written production change authorization precede pilot activation.
+
 ## 10. Rehearsal evidence and pending gates
 
 Local rehearsal evidence is produced by these automated tests:
+
+- `php artisan test --compact --filter=ProviderRollout`: synthetic dashboard visibility, client and cohort selection, permitted flow, denials and rollback across authorization, consent, redemption and UserInfo.
 
 - `ProviderAuditCorrelationTest`: success flow emits correlated redacted login, configuration, issuance, exchange, UserInfo and logout events; log/audit absence of codes, tokens, secrets and profile data; health status `ok` with dashboard signals.
 - `ProviderDependencyFailureAuditTest`: denial, eligibility outage with bounded attempts and `timeout_ms` budget, controlled 503 with no token, alert signals and responsible responder.
