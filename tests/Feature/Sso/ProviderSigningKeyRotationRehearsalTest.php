@@ -95,8 +95,7 @@ class ProviderSigningKeyRotationRehearsalTest extends TestCase
         $oldKid = (string) ($oldJwks['keys'][0]['kid'] ?? '');
         $this->assertNotSame('', $oldKid);
         $oldKeySet = JWK::parseKeySet($oldJwks, 'RS256');
-        $oldSigningKey = reset($oldKeySet);
-        $oldClaims = (array) JWT::decode($oldIdToken, $oldSigningKey);
+        $oldClaims = (array) JWT::decode($oldIdToken, $oldKeySet);
         $this->assertSame($student['user']->getOidcSubject(), $oldClaims['sub']);
 
         $rotationOutput = $this->performKeyRotation();
@@ -129,7 +128,7 @@ class ProviderSigningKeyRotationRehearsalTest extends TestCase
         );
         $newToken = $this->redeemCode($client, $newCode, $newVerifier, self::CALLBACK);
         $newToken->assertOk()->assertJsonStructure(['access_token', 'id_token']);
-        $newClaims = (array) JWT::decode((string) $newToken->json('id_token'), $newSigningKey);
+        $newClaims = (array) JWT::decode((string) $newToken->json('id_token'), $newKeySet);
         $this->assertSame($student['user']->getOidcSubject(), $newClaims['sub']);
         $this->withHeader('Authorization', 'Bearer '.$newToken->json('access_token'))
             ->getJson('/oauth/userinfo')

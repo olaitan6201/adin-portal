@@ -12,9 +12,13 @@ final class PortalIdTokenService extends IdTokenService
 {
     protected function getJwtConfig(): Configuration
     {
-        // The institutional client requires whole-second NumericDate claims.
-        return parent::getJwtConfig()->withBuilderFactory(
-            static fn (): Builder => Builder::new(new JoseEncoder, ChainedFormatter::withUnixTimestampDates()),
+        $config = parent::getJwtConfig();
+        // Match the key identifier published by the provider package's JWKS endpoint.
+        $kid = substr(hash('sha256', $config->verificationKey()->contents()), 0, 16);
+
+        return $config->withBuilderFactory(
+            static fn (): Builder => Builder::new(new JoseEncoder, ChainedFormatter::withUnixTimestampDates())
+                ->withHeader('kid', $kid),
         );
     }
 }

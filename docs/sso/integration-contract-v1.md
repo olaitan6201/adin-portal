@@ -40,7 +40,7 @@ The external identity is the pair `(issuer, sub)`. For this contract version the
 - Correspondence: the provider computes it from the immutable E-Portal user primary key. Clients must not parse the subject format or infer a student ID from it. Identity resolution must use the validated assertion and the provider-approved mapping path; browser-supplied identifiers are never trusted.
 - Stability: independent of email, name, matriculation number, account display changes and issuer path formatting. Subject strategy changes require a controlled migration before rollout.
 
-The ID token contains exactly these claims and no profile claims. All three timestamps are integer Unix seconds:
+The ID token's `kid` header identifies the signing key in the issuer's JWKS. Clients must select that key and verify the RS256 signature. The token contains exactly these claims and no profile claims. All three timestamps are integer Unix seconds:
 
 | Claim | Meaning |
 |---|---|
