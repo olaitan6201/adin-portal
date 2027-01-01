@@ -4,16 +4,13 @@ namespace Tests\Feature\Sso;
 
 use App\Services\Sso\ApplicationRolloutPolicy;
 use App\Services\Sso\RolloutActivation;
-use Illuminate\Foundation\Testing\RefreshDatabase;
 use Laravel\Passport\Client;
 use Laravel\Passport\ClientRepository;
 use Tests\Support\CreatesSyntheticStudentSsoFixtures;
-use Tests\TestCase;
 
-class ProviderRolloutPolicyTest extends TestCase
+class ProviderRolloutPolicyTest extends PortalTestCase
 {
     use CreatesSyntheticStudentSsoFixtures;
-    use RefreshDatabase;
 
     public function test_default_rollout_is_disabled_and_library_is_unimplemented(): void
     {

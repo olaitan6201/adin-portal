@@ -2,20 +2,17 @@
 
 namespace Tests\Feature\Sso;
 
-use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Schema;
 use Tests\Support\CreatesSyntheticStudentSsoFixtures;
 use Tests\Support\InteractsWithOidcProvider;
 use Tests\Support\ObtainsOidcAuthorizationCode;
-use Tests\TestCase;
 
-class OidcTokenRedemptionPolicyTest extends TestCase
+class OidcTokenRedemptionPolicyTest extends PortalTestCase
 {
     use CreatesSyntheticStudentSsoFixtures;
     use InteractsWithOidcProvider;
     use ObtainsOidcAuthorizationCode;
-    use RefreshDatabase;
 
     private string $redirectUri = 'http://localhost:8000/integrations/oidc/callback';
 

@@ -4,19 +4,16 @@ namespace Tests\Feature\Sso;
 
 use Admin9\OidcServer\Services\TokenVerifier;
 use App\Services\Sso\ClientRegistrar;
-use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\DB;
 use Tests\Support\CreatesSyntheticStudentSsoFixtures;
 use Tests\Support\InteractsWithOidcProvider;
 use Tests\Support\ObtainsOidcAuthorizationCode;
-use Tests\TestCase;
 
-class OidcClientAudienceIsolationTest extends TestCase
+class OidcClientAudienceIsolationTest extends PortalTestCase
 {
     use CreatesSyntheticStudentSsoFixtures;
     use InteractsWithOidcProvider;
     use ObtainsOidcAuthorizationCode;
-    use RefreshDatabase;
 
     private const CALLBACK = 'http://localhost:8000/integrations/oidc/callback';
 

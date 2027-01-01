@@ -5,16 +5,12 @@ namespace Tests\Feature\Sso;
 use Admin9\OidcServer\Models\OidcClient;
 use App\Services\Sso\ClientRegistrar;
 use App\Services\Sso\ClientRegistrationPolicy;
-use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Artisan;
 use Illuminate\Support\Facades\Hash;
 use InvalidArgumentException;
-use Tests\TestCase;
 
-class ClientRegistrationPolicyTest extends TestCase
+class ClientRegistrationPolicyTest extends PortalTestCase
 {
-    use RefreshDatabase;
-
     private const CALLBACK = 'http://localhost:8000/integrations/oidc/callback';
 
     public function test_policy_rejects_inexact_unsafe_and_non_auth_code_registrations(): void

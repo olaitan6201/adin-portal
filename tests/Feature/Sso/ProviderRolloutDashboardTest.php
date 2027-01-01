@@ -2,14 +2,11 @@
 
 namespace Tests\Feature\Sso;
 
-use Illuminate\Foundation\Testing\RefreshDatabase;
 use Tests\Support\CreatesSyntheticStudentSsoFixtures;
-use Tests\TestCase;
 
-class ProviderRolloutDashboardTest extends TestCase
+class ProviderRolloutDashboardTest extends PortalTestCase
 {
     use CreatesSyntheticStudentSsoFixtures;
-    use RefreshDatabase;
 
     private const ENTRY = 'https://lms.example.test/';
 

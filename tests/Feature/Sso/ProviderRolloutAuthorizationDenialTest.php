@@ -8,19 +8,16 @@ use App\Models\Cohort;
 use App\Models\SsoAuditEvent;
 use App\Models\StudentRecord;
 use App\Models\User;
-use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Testing\TestResponse;
 use Laravel\Passport\Client;
 use Tests\Support\CreatesSyntheticStudentSsoFixtures;
 use Tests\Support\InteractsWithOidcProvider;
-use Tests\TestCase;
 
-class ProviderRolloutAuthorizationDenialTest extends TestCase
+class ProviderRolloutAuthorizationDenialTest extends PortalTestCase
 {
     use CreatesSyntheticStudentSsoFixtures;
     use InteractsWithOidcProvider;
-    use RefreshDatabase;
 
     private const CALLBACK = 'http://localhost:8000/integrations/oidc/callback';
 

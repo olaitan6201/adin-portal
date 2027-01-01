@@ -3,18 +3,15 @@
 namespace Tests\Feature\Sso;
 
 use Illuminate\Database\Schema\Blueprint;
-use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Schema;
 use Tests\Support\CreatesSyntheticStudentSsoFixtures;
 use Tests\Support\InteractsWithOidcProvider;
-use Tests\TestCase;
 
-class OidcAmbiguousIdentityTest extends TestCase
+class OidcAmbiguousIdentityTest extends PortalTestCase
 {
     use CreatesSyntheticStudentSsoFixtures;
     use InteractsWithOidcProvider;
-    use RefreshDatabase;
 
     protected function setUp(): void
     {

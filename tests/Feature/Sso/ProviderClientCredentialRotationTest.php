@@ -5,20 +5,17 @@ namespace Tests\Feature\Sso;
 use Admin9\OidcServer\Models\OidcClient;
 use App\Enums\Sso\SsoAuditEventType;
 use App\Models\SsoAuditEvent;
-use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Artisan;
 use Illuminate\Support\Facades\Log;
 use Tests\Support\CreatesSyntheticStudentSsoFixtures;
 use Tests\Support\InteractsWithOidcProvider;
 use Tests\Support\ObtainsOidcAuthorizationCode;
-use Tests\TestCase;
 
-class ProviderClientCredentialRotationTest extends TestCase
+class ProviderClientCredentialRotationTest extends PortalTestCase
 {
     use CreatesSyntheticStudentSsoFixtures;
     use InteractsWithOidcProvider;
     use ObtainsOidcAuthorizationCode;
-    use RefreshDatabase;
 
     private const CALLBACK = 'http://localhost:8000/integrations/oidc/callback';
 

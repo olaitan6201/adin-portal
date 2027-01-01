@@ -5,14 +5,10 @@ namespace Tests\Feature\Sso;
 use App\Enums\UserRole;
 use App\Livewire\Auth\StaffLogin;
 use App\Models\User;
-use Illuminate\Foundation\Testing\RefreshDatabase;
 use Livewire\Livewire;
-use Tests\TestCase;
 
-class StaffSignInRegressionTest extends TestCase
+class StaffSignInRegressionTest extends PortalTestCase
 {
-    use RefreshDatabase;
-
     public function test_guest_can_open_portal_and_staff_login_pages(): void
     {
         $this->get('/login')->assertOk();

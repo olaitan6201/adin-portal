@@ -8,15 +8,12 @@ use App\Enums\Sso\StudentEligibilityStatus;
 use App\Enums\UserRole;
 use App\Models\User;
 use App\Services\Sso\StudentEligibilityService;
-use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\DB;
 use Tests\Support\CreatesSyntheticStudentSsoFixtures;
-use Tests\TestCase;
 
-class StudentEligibilityTruthTableTest extends TestCase
+class StudentEligibilityTruthTableTest extends PortalTestCase
 {
     use CreatesSyntheticStudentSsoFixtures;
-    use RefreshDatabase;
 
     public function test_cleared_and_enrolled_students_are_eligible(): void
     {

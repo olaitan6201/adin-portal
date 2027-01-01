@@ -10,7 +10,6 @@ use App\Models\SsoAuditEvent;
 use App\Services\Sso\PortalAuthorizationServer;
 use Firebase\JWT\JWK;
 use Firebase\JWT\JWT;
-use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Artisan;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Log;
@@ -20,14 +19,12 @@ use League\OAuth2\Server\ResourceServer;
 use Tests\Support\CreatesSyntheticStudentSsoFixtures;
 use Tests\Support\InteractsWithOidcProvider;
 use Tests\Support\ObtainsOidcAuthorizationCode;
-use Tests\TestCase;
 
-class ProviderSigningKeyRotationRehearsalTest extends TestCase
+class ProviderSigningKeyRotationRehearsalTest extends PortalTestCase
 {
     use CreatesSyntheticStudentSsoFixtures;
     use InteractsWithOidcProvider;
     use ObtainsOidcAuthorizationCode;
-    use RefreshDatabase;
 
     private const CALLBACK = 'http://localhost:8000/integrations/oidc/callback';
 

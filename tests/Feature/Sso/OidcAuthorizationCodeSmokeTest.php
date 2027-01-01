@@ -5,18 +5,15 @@ namespace Tests\Feature\Sso;
 use Admin9\OidcServer\Services\TokenVerifier;
 use App\Enums\ApplicationStatus;
 use App\Models\User;
-use Illuminate\Foundation\Testing\RefreshDatabase;
 use Tests\Support\CreatesSyntheticStudentSsoFixtures;
 use Tests\Support\InteractsWithOidcProvider;
 use Tests\Support\ObtainsOidcAuthorizationCode;
-use Tests\TestCase;
 
-class OidcAuthorizationCodeSmokeTest extends TestCase
+class OidcAuthorizationCodeSmokeTest extends PortalTestCase
 {
     use CreatesSyntheticStudentSsoFixtures;
     use InteractsWithOidcProvider;
     use ObtainsOidcAuthorizationCode;
-    use RefreshDatabase;
 
     protected function setUp(): void
     {
