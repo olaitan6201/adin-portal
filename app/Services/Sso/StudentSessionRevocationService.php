@@ -16,19 +16,49 @@ class StudentSessionRevocationService
 
     public function revoke(User $user): void
     {
-        DB::table('users')
-            ->where('id', $user->getKey())
-            ->update(['sso_sessions_revoked_at' => now()]);
+        $this->revokeById((int) $user->getKey());
+    }
 
-        if ($user->role === UserRole::STUDENT) {
+    public function revokeById(int $userId): bool
+    {
+        if ($userId < 1) {
+            return false;
+        }
+
+        return DB::transaction(function () use ($userId): bool {
+            $student = User::query()
+                ->where('role', UserRole::STUDENT->value)
+                ->lockForUpdate()
+                ->find($userId, ['id', 'sso_sessions_revoked_at', 'remember_token']);
+
+            if ($student === null) {
+                return false;
+            }
+
+            $cutoff = now()->startOfSecond();
+            if ($student->sso_sessions_revoked_at?->gte($cutoff)) {
+                if ($student->remember_token === null) {
+                    return true;
+                }
+
+                $cutoff = $student->sso_sessions_revoked_at;
+            }
+
+            DB::table('users')
+                ->where('id', $userId)
+                ->where('role', UserRole::STUDENT->value)
+                ->update(['sso_sessions_revoked_at' => $cutoff, 'remember_token' => null]);
+
             $this->audit->record(
                 SsoAuditEventType::SecurityEvent,
                 SsoAuditOutcome::Success,
-                $user->getOidcSubject(),
+                $student->getOidcSubject(),
                 null,
                 'session_revoked',
             );
-        }
+
+            return true;
+        });
     }
 
     public function isRevokedAt(User $user, int $authenticatedAt): bool

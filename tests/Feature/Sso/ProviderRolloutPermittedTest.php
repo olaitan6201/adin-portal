@@ -5,18 +5,15 @@ namespace Tests\Feature\Sso;
 use App\Enums\Sso\SsoAuditEventType;
 use App\Models\SsoAuditEvent;
 use App\Services\Sso\ClientRegistrar;
-use Illuminate\Foundation\Testing\RefreshDatabase;
 use Tests\Support\CreatesSyntheticStudentSsoFixtures;
 use Tests\Support\InteractsWithOidcProvider;
 use Tests\Support\ObtainsOidcAuthorizationCode;
-use Tests\TestCase;
 
-class ProviderRolloutPermittedTest extends TestCase
+class ProviderRolloutPermittedTest extends PortalTestCase
 {
     use CreatesSyntheticStudentSsoFixtures;
     use InteractsWithOidcProvider;
     use ObtainsOidcAuthorizationCode;
-    use RefreshDatabase;
 
     private const CALLBACK = 'http://localhost:8000/integrations/oidc/callback';
 

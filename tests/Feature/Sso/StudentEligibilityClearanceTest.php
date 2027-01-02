@@ -6,16 +6,13 @@ use App\Enums\ApplicationStatus;
 use App\Enums\Sso\StudentEligibilityReason;
 use App\Enums\Sso\StudentEligibilityStatus;
 use App\Services\Sso\StudentEligibilityService;
-use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Schema;
 use Tests\Support\CreatesSyntheticStudentSsoFixtures;
-use Tests\TestCase;
 
-class StudentEligibilityClearanceTest extends TestCase
+class StudentEligibilityClearanceTest extends PortalTestCase
 {
     use CreatesSyntheticStudentSsoFixtures;
-    use RefreshDatabase;
 
     public function test_uncleared_application_is_denied_as_incomplete(): void
     {

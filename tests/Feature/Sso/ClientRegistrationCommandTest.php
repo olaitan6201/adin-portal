@@ -3,16 +3,12 @@
 namespace Tests\Feature\Sso;
 
 use Admin9\OidcServer\Models\OidcClient;
-use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Artisan;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Str;
-use Tests\TestCase;
 
-class ClientRegistrationCommandTest extends TestCase
+class ClientRegistrationCommandTest extends PortalTestCase
 {
-    use RefreshDatabase;
-
     private const CALLBACK = 'http://localhost:8000/integrations/oidc/callback';
 
     public function test_command_registers_lms_client_and_writes_one_time_credentials(): void

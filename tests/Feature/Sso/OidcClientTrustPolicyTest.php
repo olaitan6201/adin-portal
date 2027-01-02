@@ -3,17 +3,14 @@
 namespace Tests\Feature\Sso;
 
 use App\Services\Sso\ClientRegistrar;
-use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\DB;
 use Tests\Support\CreatesSyntheticStudentSsoFixtures;
 use Tests\Support\InteractsWithOidcProvider;
-use Tests\TestCase;
 
-class OidcClientTrustPolicyTest extends TestCase
+class OidcClientTrustPolicyTest extends PortalTestCase
 {
     use CreatesSyntheticStudentSsoFixtures;
     use InteractsWithOidcProvider;
-    use RefreshDatabase;
 
     private const CALLBACK = 'http://localhost:8000/integrations/oidc/callback';
 

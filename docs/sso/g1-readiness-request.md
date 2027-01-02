@@ -1,15 +1,22 @@
 # G1 Readiness and Receiving-Lead Review Request
 
-**Request date:** 2026-12-30
+**Request date:** 2026-12-30; updated 2027-01-02 for the approved project scope.
 **Contract:** E-Portal OIDC Provider Integration Contract `1.0.0` (`docs/sso/integration-contract-v1.md`)
-**Scope:** EP-05 handoff for LMS client lead and planned E-Library client lead; independent G1 approver submission packet.
+**Scope:** E-Portal provider and LMS client only. The E-Library design is retained for a future release. Its registration, implementation and receiving-lead acceptance are deferred.
 
 ## Review request
 
 The E-Portal provider team requests receiving-lead review of contract version `1.0.0` and the local conformance evidence listed below.
 
-- **LMS client lead review:** compatibility of issuer/discovery, exact callback registration, authorization-code plus PKCE flow, subject/claim strategy, eligibility and error behavior, identity linkage expectations, and planned lifecycle interface. Status: **requested — review evidence to be recorded by receiving lead**.
-- **E-Library client lead review:** compatibility for design-only planning and negative local conformance cases. E-Library implementation remains out of scope and unregistered. Status: **requested — review evidence to be recorded by receiving lead**.
+- **LMS client lead review:** issuer/discovery, exact callback, authorization code with PKCE, claims, eligibility, verified linkage, outages and session lifecycle. Status: **requested — review evidence to be recorded by receiving lead**.
+- **E-Library:** no receiving application in this release. Negative tests demonstrate isolation only.
+
+## Decisions for this release
+
+- Retain the E-Portal provider and independent LMS client. Neither depends on Miva. E-Portal requires an active student account, exactly one consistent student record, an issued matriculation number, completed clearance and provisional or active academic status. The rollout must also admit the client and cohort.
+- LMS sign-in requires an explicitly verified link to an existing student account. No account creation or matching by email or matriculation number. LMS checks local permissions separately; sign-in does not grant access to courses.
+- Each application signs out independently. Central security revocation is enforced on subsequent protected requests, not by global logout. The portal limits are 30 minutes idle, eight hours absolute and 15 minutes since authentication at authorization and exchange. Shorter limits apply where configured or required by token expiry.
+- Student password sign-in and recovery close for the selected LMS cohort at cutover. A provider outage must not reopen them. Staff authentication and MFA stay on their existing paths. A controlled pilot and incremental expansion require separate approval.
 
 ## G1 readiness evidence packet
 
@@ -17,6 +24,9 @@ The E-Portal provider team requests receiving-lead review of contract version `1
 |---|---|
 | Versioned provider integration contract | `docs/sso/integration-contract-v1.md` v`1.0.0` |
 | Synthetic fixture manifest | `docs/sso/fixtures/synthetic-identity-fixtures.v1.json` |
+| Portal sign-in and timing | `StudentSignInChallengeTest` and `StudentSessionLimitsTest` in `tests/Feature/Sso/` |
+| Operator revocation and lifecycle | `RevokeStudentSsoSessionsTest` and `ProviderLifecycleReferenceTest` in `tests/Feature/Sso/`; operator action, not an automatic reset trigger |
+| LMS local regression evidence | `PortalExchangeTest`, `PortalStudentTest`, `PortalAccessTest`, `StudentCutoverTest`, `PortalHistoryTest` and `PortalReconciliationTest` in the LMS `tests/Feature/Integrations/` directory |
 | Reference-client conformance | `php artisan test --compact tests/Feature/Sso/ProviderReferenceClientConformanceTest.php` |
 | Negative E-Library conformance | `php artisan test --compact tests/Feature/Sso/ProviderLibraryNegativeConformanceTest.php` |
 | Provider policy regression | Existing `tests/Feature/Sso/` provider, eligibility, registration, trust, audience, ambiguity and staff regression tests |
@@ -38,13 +48,13 @@ This is a proposal for a future application, not receiving-lead acceptance. Ther
 | EL-07 | End local sessions even during outages. Audit redirects, callback outcomes, revocations and denials using minimal correlation data, excluding tokens and reading activity. Monitor availability and revocation delay. | Exercise outage, recovery, security-event revocation and reinstatement. Old access must not revive. Portal v1 logout ends its own browser session only; no guaranteed back-channel, global or all-device termination. |
 | EL-08 | Reconcile the initial account population and rights before an independently controlled, default-off launch. Rehearse disabling library entry, issuance and delivery, revoking local sessions and restoring records without restoring sessions. | Compare record identities and counts before and after rollback. Verify portal and LMS remain unaffected. There is no legacy password flow to restore. Historical migration N/A requires a named owner; initial provisioning is still required. |
 
-Before implementation, record application ownership, stack, URLs, approved provisioning and entitlement sources. The registrar must resolve cleared provisional versus active-only eligibility; the library owner must decide zero-registration access. Security and privacy owners must agree on session timing, propagation, retention and delivery limits. No client can infer those policies from `sub`. Keep these decisions, receiving-lead review, staging evidence and release authorization separate.
+Before implementation, record application ownership, stack, URLs, approved provisioning and entitlement sources. The library owner must decide zero-registration access and any additional library restrictions separately from portal eligibility. Security and privacy owners must agree on session timing, propagation, retention and delivery limits. No client can infer those policies from `sub`. Keep these decisions, receiving-lead review, staging evidence and release authorization separate.
 
 ## G1 approval submission
 
 Independent G1 approval is a separate gate and is not claimed complete by this request. Approvers must record their own acceptance against the architecture AC contributors (AC-01, AC-07, AC-08, AC-18, AC-35) and confirm:
 
-1. Contract version and compatibility assumptions are accepted by both receiving leads.
+1. The LMS receiving lead accepts the contract version and compatibility assumptions for this two-application release.
 2. Local reference-client conformance results are complete and reproducible.
 3. No E-Library implementation or registration has been implied by design-only compatibility review.
 4. The EP-06 local lifecycle contract (`lifecycle-contract-v1.md`) and EP-07/08 operations runbook (`operations-runbook-v1.md`) are understood: logout affects the current portal browser session, and application rollout is disabled by default. Cross-client session termination is not guaranteed.

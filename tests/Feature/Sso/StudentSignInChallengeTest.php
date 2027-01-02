@@ -4,19 +4,16 @@ namespace Tests\Feature\Sso;
 
 use App\Enums\UserRole;
 use App\Models\User;
-use Illuminate\Foundation\Testing\RefreshDatabase;
 use Laravel\Passport\Client;
 use Livewire\Drawer\Utils;
 use Livewire\Livewire;
 use Tests\Support\CreatesSyntheticStudentSsoFixtures;
 use Tests\Support\InteractsWithOidcProvider;
-use Tests\TestCase;
 
-class StudentSignInChallengeTest extends TestCase
+class StudentSignInChallengeTest extends PortalTestCase
 {
     use CreatesSyntheticStudentSsoFixtures;
     use InteractsWithOidcProvider;
-    use RefreshDatabase;
 
     private const CALLBACK = 'http://localhost:8000/integrations/oidc/callback';
 

@@ -44,6 +44,7 @@ class ProviderOperationsRunbookDocumentTest extends TestCase
 
         $this->assertStringContainsString('X-Correlation-ID', $runbook);
         $this->assertStringContainsString('sso:operations:status --json', $runbook);
+        $this->assertStringContainsString('sso:revoke-student <portal-user-id>', $runbook);
         $this->assertStringContainsString('SSO_ELIGIBILITY_ATTEMPTS', $runbook);
         $this->assertStringContainsString('SSO_ELIGIBILITY_RETRY_DELAY_MS', $runbook);
         $this->assertStringContainsString('SSO_ELIGIBILITY_TIMEOUT_MS', $runbook);

@@ -5,19 +5,16 @@ namespace Tests\Feature\Sso;
 use App\Enums\ApplicationStatus;
 use App\Enums\UserRole;
 use App\Models\User;
-use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Schema;
 use Illuminate\Testing\TestResponse;
 use Tests\Support\CreatesSyntheticStudentSsoFixtures;
 use Tests\Support\InteractsWithOidcProvider;
-use Tests\TestCase;
 
-class OidcAuthorizationEligibilityTest extends TestCase
+class OidcAuthorizationEligibilityTest extends PortalTestCase
 {
     use CreatesSyntheticStudentSsoFixtures;
     use InteractsWithOidcProvider;
-    use RefreshDatabase;
 
     protected function setUp(): void
     {

@@ -6,17 +6,23 @@ class StudentSessionPolicy
 {
     public function idleSeconds(): int
     {
-        return max(1, (int) config('sso-lifecycle.student_session.idle_minutes', 30) * 60);
+        $minutes = (int) config('sso-lifecycle.student_session.idle_minutes', 30);
+
+        return max(1, min($minutes, 30) * 60);
     }
 
     public function absoluteSeconds(): int
     {
-        return max(1, (int) config('sso-lifecycle.student_session.absolute_minutes', 480) * 60);
+        $minutes = (int) config('sso-lifecycle.student_session.absolute_minutes', 480);
+
+        return max(1, min($minutes, 480) * 60);
     }
 
     public function maxAuthenticationAgeSeconds(): int
     {
-        return max(1, (int) config('sso-lifecycle.authentication.max_age_minutes', 15) * 60);
+        $minutes = (int) config('sso-lifecycle.authentication.max_age_minutes', 15);
+
+        return max(1, min($minutes, 15) * 60);
     }
 
     public function effectiveMaxAge(?int $requested): int

@@ -39,6 +39,10 @@ class PortalAuthCodeGrant extends AuthCodeGrant
             throw OAuthServerException::invalidGrant('Student session has been revoked.');
         }
 
+        if (now()->timestamp - $authenticatedAt > app(StudentSessionPolicy::class)->maxAuthenticationAgeSeconds()) {
+            throw OAuthServerException::invalidGrant('Student authentication has expired.');
+        }
+
         $eligibility = app(StudentEligibilityService::class)->evaluate($user);
         if ($eligibility->status === StudentEligibilityStatus::Denied) {
             throw OAuthServerException::invalidGrant('Student eligibility is no longer approved.');

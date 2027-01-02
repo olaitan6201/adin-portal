@@ -5,15 +5,12 @@ namespace Tests\Feature\Sso;
 use App\Enums\Sso\StudentEligibilityReason;
 use App\Enums\Sso\StudentEligibilityStatus;
 use App\Services\Sso\StudentEligibilityService;
-use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\DB;
 use Tests\Support\CreatesSyntheticStudentSsoFixtures;
-use Tests\TestCase;
 
-class StudentEligibilityLookupContractTest extends TestCase
+class StudentEligibilityLookupContractTest extends PortalTestCase
 {
     use CreatesSyntheticStudentSsoFixtures;
-    use RefreshDatabase;
 
     public function test_zero_and_multiple_course_rows_resolve_one_student_identity(): void
     {

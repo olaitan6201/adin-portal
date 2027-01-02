@@ -2,20 +2,20 @@
 
 namespace Tests\Feature\Sso;
 
-use Illuminate\Foundation\Testing\RefreshDatabase;
+use App\Enums\Sso\SsoAuditEventType;
+use App\Enums\Sso\SsoAuditOutcome;
+use App\Models\SsoAuditEvent;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Schema;
 use Tests\Support\CreatesSyntheticStudentSsoFixtures;
 use Tests\Support\InteractsWithOidcProvider;
 use Tests\Support\ObtainsOidcAuthorizationCode;
-use Tests\TestCase;
 
-class OidcTokenRedemptionPolicyTest extends TestCase
+class OidcTokenRedemptionPolicyTest extends PortalTestCase
 {
     use CreatesSyntheticStudentSsoFixtures;
     use InteractsWithOidcProvider;
     use ObtainsOidcAuthorizationCode;
-    use RefreshDatabase;
 
     private string $redirectUri = 'http://localhost:8000/integrations/oidc/callback';
 
@@ -143,6 +143,14 @@ class OidcTokenRedemptionPolicyTest extends TestCase
         } finally {
             Schema::rename('clearance_records_unavailable', 'clearance_records');
         }
-        $unavailable->assertStatus(503)->assertJsonPath('error', 'temporarily_unavailable');
+        $unavailable->assertServiceUnavailable()->assertJsonPath('error', 'temporarily_unavailable');
+
+        $denials = SsoAuditEvent::where('event', SsoAuditEventType::UserInfoDenied)->get();
+        $this->assertCount(2, $denials);
+        $this->assertSame('eligibility_denied', $denials->sole('outcome', SsoAuditOutcome::Denied)->reason);
+        $this->assertSame('eligibility_source_unavailable', $denials->sole('outcome', SsoAuditOutcome::Unavailable)->reason);
+        $access = SsoAuditEvent::where('event', SsoAuditEventType::UserInfoAccessed)->sole();
+        $this->assertSame($user->getOidcSubject(), $access->subject);
+        $this->assertSame(['scope_count' => 1], $access->metadata);
     }
 }
