@@ -3,8 +3,11 @@
 namespace App\Livewire\Student;
 
 use App\Enums\MessageAlertEnum;
+use App\Services\Sso\StudentApplicationLinks;
+use App\Services\Sso\StudentIdentity;
 use App\Services\Student\StudentPortalService;
 use DomainException;
+use Illuminate\Contracts\View\View;
 use Illuminate\Support\Facades\Auth;
 use Livewire\Attributes\Layout;
 use Livewire\Attributes\Title;
@@ -15,7 +18,9 @@ use Livewire\Component;
 class StudentDashboard extends Component
 {
     public ?int $selectedSessionId = null;
+
     public string $semester = 'First';
+
     public array $selectedCourseIds = [];
 
     public function mount(StudentPortalService $portalService): void
@@ -47,7 +52,7 @@ class StudentDashboard extends Component
         try {
             $data = $portalService->getDashboardData(Auth::id(), $this->semester, $this->selectedSessionId);
 
-            if (!$data['isCurrentSession']) {
+            if (! $data['isCurrentSession']) {
                 throw new DomainException('Historical sessions are read-only. Switch to the active session to register courses.');
             }
 
@@ -63,15 +68,18 @@ class StudentDashboard extends Component
     {
         $this->selectedCourseIds = $data['registeredCourses']
             ->pluck('course_id')
-            ->map(fn($id) => (string)$id)
+            ->map(fn ($id) => (string) $id)
             ->all();
     }
 
-    public function render(StudentPortalService $portalService)
+    public function render(StudentPortalService $portalService, StudentApplicationLinks $links): View
     {
-        return view(
-            'livewire.student.student-dashboard',
-            $portalService->getDashboardData(Auth::id(), $this->semester, $this->selectedSessionId)
-        );
+        $data = $portalService->getDashboardData(Auth::id(), $this->semester, $this->selectedSessionId);
+        $identity = request()->attributes->get(StudentIdentity::class);
+        $data['applicationLinks'] = $identity instanceof StudentIdentity && $identity->userId === Auth::id()
+            ? $links->forStudent($identity)
+            : [];
+
+        return view('livewire.student.student-dashboard', $data);
     }
 }

@@ -1,0 +1,89 @@
+{
+  "contract_version": "1.0.0",
+  "environment": "local",
+  "data_classification": "synthetic-only",
+  "fixtures": [
+    {
+      "id": "SYN-STU-ELIGIBLE-CLEARED",
+      "role": "student",
+      "is_active": true,
+      "application_status": "cleared",
+      "clearance_record_cleared": true,
+      "academic_status": "active",
+      "matric_number": "SYN-MAT-1",
+      "expected": {
+        "eligibility": "eligible",
+        "authorization": "code_issued",
+        "id_token": "issued_to_registered_client",
+        "userinfo": ["sub"]
+      }
+    },
+    {
+      "id": "SYN-STU-ELIGIBLE-PROVISIONAL",
+      "role": "student",
+      "is_active": true,
+      "application_status": "enrolled",
+      "clearance_record_cleared": true,
+      "academic_status": "provisional",
+      "matric_number": "SYN-MAT-2",
+      "expected": {
+        "eligibility": "eligible",
+        "authorization": "code_issued",
+        "id_token": "issued_to_registered_client",
+        "userinfo": ["sub"]
+      }
+    },
+    {
+      "id": "SYN-STU-DENIED-NON-STUDENT",
+      "role": "registry",
+      "is_active": true,
+      "expected": {
+        "eligibility": "denied",
+        "authorization": "access_denied",
+        "code": "none"
+      }
+    },
+    {
+      "id": "SYN-STU-DENIED-INACTIVE",
+      "role": "student",
+      "is_active": false,
+      "application_status": "cleared",
+      "clearance_record_cleared": true,
+      "academic_status": "active",
+      "matric_number": "SYN-MAT-3",
+      "expected": {
+        "eligibility": "denied",
+        "authorization": "access_denied",
+        "code": "none"
+      }
+    },
+    {
+      "id": "SYN-STU-DENIED-UNCLEARED",
+      "role": "student",
+      "is_active": true,
+      "application_status": "accepted",
+      "clearance_record_cleared": false,
+      "academic_status": "active",
+      "matric_number": "SYN-MAT-4",
+      "expected": {
+        "eligibility": "denied",
+        "authorization": "access_denied",
+        "code": "none"
+      }
+    },
+    {
+      "id": "SYN-STU-DENIED-UNMATRICULATED",
+      "role": "student",
+      "is_active": true,
+      "application_status": "cleared",
+      "clearance_record_cleared": true,
+      "academic_status": "active",
+      "matric_number": "blank",
+      "expected": {
+        "eligibility": "denied",
+        "authorization": "access_denied",
+        "code": "none"
+      }
+    }
+  ]
+}

@@ -2,21 +2,54 @@
 
 namespace App\Providers;
 
+use Admin9\OidcServer\Contracts\ReauthenticationHandler;
+use Admin9\OidcServer\Events\OidcLogoutInitiated;
+use Admin9\OidcServer\Events\OidcTokenIssued;
+use Admin9\OidcServer\Http\Controllers\AccessTokenController;
+use Admin9\OidcServer\Http\Controllers\OidcController;
+use Admin9\OidcServer\Http\Middleware\EnforceAuthorizationPolicy;
+use Admin9\OidcServer\Services\AuthorizationFlow;
+use Admin9\OidcServer\Services\AuthorizationTransactions;
+use Admin9\OidcServer\Services\IdTokenService;
+use Admin9\OidcServer\Services\OidcAuthorizationServer;
+use App\Enums\Sso\SsoAuditEventType;
+use App\Enums\Sso\SsoAuditOutcome;
+use App\Enums\UserRole;
+use App\Http\Controllers\Sso\PortalAccessTokenController;
+use App\Http\Controllers\Sso\PortalOidcController;
+use App\Http\Middleware\PortalAuthorizationPolicy;
+use App\Models\AcademicSession;
+use App\Models\User;
 use App\Services\Audit\AuditLogService;
+use App\Services\Sso\EligibilityAwareAuthorizationFlow;
+use App\Services\Sso\PortalAuthorizationServer;
+use App\Services\Sso\PortalAuthorizationTransactions;
+use App\Services\Sso\PortalIdTokenService;
+use App\Services\Sso\PortalReauthenticationHandler;
+use App\Services\Sso\SsoAuditRecorder;
+use App\Services\Sso\StudentSessionLifecycle;
 use Illuminate\Auth\Events\Failed;
 use Illuminate\Auth\Events\Login;
 use Illuminate\Auth\Events\Logout;
-use Illuminate\Support\Facades\Event;
 use Illuminate\Support\Facades\Blade;
-use Illuminate\Support\ServiceProvider;
-use App\Models\AcademicSession;
+use Illuminate\Support\Facades\Event;
 use Illuminate\Support\Facades\Schema;
 use Illuminate\Support\Facades\View;
+use Illuminate\Support\ServiceProvider;
 
 class AppServiceProvider extends ServiceProvider
 {
     public function register(): void
     {
+        $this->app->bind(ReauthenticationHandler::class, PortalReauthenticationHandler::class);
+        $this->app->bind(AuthorizationFlow::class, EligibilityAwareAuthorizationFlow::class);
+        $this->app->bind(AuthorizationTransactions::class, PortalAuthorizationTransactions::class);
+        $this->app->singleton(IdTokenService::class, PortalIdTokenService::class);
+        $this->app->bind(OidcAuthorizationServer::class, PortalAuthorizationServer::class);
+        $this->app->bind(OidcController::class, PortalOidcController::class);
+        $this->app->bind(AccessTokenController::class, PortalAccessTokenController::class);
+        $this->app->bind(EnforceAuthorizationPolicy::class, PortalAuthorizationPolicy::class);
+
         $helperPath = app_path('Helpers/init.php');
 
         if (file_exists($helperPath)) {
@@ -39,12 +72,12 @@ class AppServiceProvider extends ServiceProvider
         Blade::if('hasPermission', function (string ...$permissions): bool {
             $user = auth()->user();
 
-            if (!$user) {
+            if (! $user) {
                 return false;
             }
 
             // Super Admin inherently bypasses permission checks
-            if ($user->role === \App\Enums\UserRole::SUPER_ADMIN) {
+            if ($user->role === UserRole::SUPER_ADMIN) {
                 return true;
             }
 
@@ -58,7 +91,7 @@ class AppServiceProvider extends ServiceProvider
         });
 
         Event::listen(Login::class, function (Login $event) {
-            /** @var \App\Models\User $user */
+            /** @var User $user */
             $user = $event->user;
 
             app(AuditLogService::class)->record(
@@ -70,14 +103,26 @@ class AppServiceProvider extends ServiceProvider
                 newValues: ['guard' => $event->guard, 'remember' => $event->remember],
                 actor: $user
             );
+
+            app(StudentSessionLifecycle::class)->recordAuthentication(request(), $user);
+
+            if ($user instanceof User && $user->role === UserRole::STUDENT) {
+                app(SsoAuditRecorder::class)->record(
+                    SsoAuditEventType::Login,
+                    SsoAuditOutcome::Success,
+                    $user->getOidcSubject(),
+                    null,
+                    'portal_login',
+                );
+            }
         });
 
         Event::listen(Logout::class, function (Logout $event) {
-            if (!$event->user) {
+            if (! $event->user) {
                 return;
             }
 
-            /** @var \App\Models\User $user */
+            /** @var User $user */
             $user = $event->user;
 
             app(AuditLogService::class)->record(
@@ -88,6 +133,43 @@ class AppServiceProvider extends ServiceProvider
                 oldValues: null,
                 newValues: ['guard' => $event->guard],
                 actor: $user
+            );
+
+            app(StudentSessionLifecycle::class)->clear(request());
+
+            if ($user instanceof User && $user->role === UserRole::STUDENT) {
+                $clientId = request()->attributes->get('sso.logout_client_id');
+                $reason = request()->attributes->get('sso.oidc_logout') === true ? 'oidc_logout' : 'portal_logout';
+                app(SsoAuditRecorder::class)->record(
+                    SsoAuditEventType::Logout,
+                    SsoAuditOutcome::Success,
+                    $user->getOidcSubject(),
+                    is_string($clientId) ? $clientId : null,
+                    $reason,
+                );
+            }
+        });
+
+        Event::listen(OidcLogoutInitiated::class, function (OidcLogoutInitiated $event): void {
+            if (! app()->bound('request')) {
+                return;
+            }
+
+            request()->attributes->set('sso.oidc_logout', true);
+            if ($event->clientId !== null) {
+                request()->attributes->set('sso.logout_client_id', (string) $event->clientId);
+            }
+        });
+
+        Event::listen(OidcTokenIssued::class, function (OidcTokenIssued $event): void {
+            $user = User::query()->find($event->userId);
+            app(SsoAuditRecorder::class)->record(
+                SsoAuditEventType::TokenExchanged,
+                SsoAuditOutcome::Success,
+                $user instanceof User ? $user->getOidcSubject() : null,
+                $event->clientId,
+                'authorization_code',
+                ['scope_count' => count($event->scopes)],
             );
         });
 

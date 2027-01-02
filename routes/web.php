@@ -5,18 +5,21 @@ use App\Http\Controllers\BursaryExportController;
 use App\Http\Controllers\DocumentPreviewController;
 use App\Http\Controllers\PaymentController;
 use App\Http\Controllers\StudentDocumentController;
+use App\Http\Middleware\RedirectAuthenticatedUnlessOidc;
 use App\Livewire\Admin\AuditLogViewer;
 use App\Livewire\Admin\CourseAdviserManager;
 use App\Livewire\Admin\CourseManager;
+use App\Livewire\Admin\Dashboard as AdminDashboard;
 use App\Livewire\Admin\FeeScheduleManager;
 use App\Livewire\Admin\ProgrammeManager;
 use App\Livewire\Admin\RolePermissionManager;
 use App\Livewire\Admin\SessionManager;
 use App\Livewire\Admin\SubjectManager;
 use App\Livewire\Admin\UserDirectory;
-use App\Livewire\Admin\Dashboard as AdminDashboard;
 use App\Livewire\Applicant\AdmissionOffer;
+use App\Livewire\Applicant\ApplicationWizard;
 use App\Livewire\Applicant\ClearanceChecklist;
+use App\Livewire\Applicant\Dashboard as ApplicantDashboard;
 use App\Livewire\Applicant\PaymentCheckout;
 use App\Livewire\Auth\ApplicantRegister;
 use App\Livewire\Auth\Login;
@@ -29,11 +32,8 @@ use App\Livewire\Staff\ApplicationsIndex;
 use App\Livewire\Student\PayBalance;
 use App\Livewire\Student\StudentDashboard;
 use App\Models\AcademicSession;
-use Illuminate\Support\Facades\Route;
 use Illuminate\Support\Facades\Auth;
-use App\Livewire\Applicant\ApplicationWizard;
-use App\Livewire\Applicant\Dashboard as ApplicantDashboard;
-
+use Illuminate\Support\Facades\Route;
 
 Route::get('/', function () {
     $currentSessionName = AcademicSession::where('is_current', true)->value('name') ?? '2026/2027';
@@ -45,8 +45,11 @@ Route::get('/', function () {
 
 Route::middleware('guest')->group(function () {
     Route::get('/register', ApplicantRegister::class)->name('register');
-    Route::get('/login', Login::class)->name('login');
 });
+
+Route::get('/login', Login::class)
+    ->middleware(RedirectAuthenticatedUnlessOidc::class)
+    ->name('login');
 
 Route::middleware(['auth', UserRole::middleware(UserRole::APPLICANT, UserRole::STUDENT)])->prefix('applicant')->name('applicant.')->group(function () {
     Route::get('/dashboard', ApplicantDashboard::class)->name('dashboard');
@@ -72,7 +75,7 @@ Route::post('/webhooks/remita', [PaymentController::class, 'remitaWebhook'])->na
 
 Route::middleware(['auth', UserRole::middleware(UserRole::SUPER_ADMIN, UserRole::ADMISSION_SUPPORT, UserRole::REGISTRY)])
     ->group(function () {
-        Route::get('/admin/dashboard', fn() => redirect()->route('staff.applications.index'))
+        Route::get('/admin/dashboard', fn () => redirect()->route('staff.applications.index'))
             ->name('admin.dashboard');
 
         Route::prefix('staff')->name('staff.')->group(function () {
@@ -156,6 +159,6 @@ Route::post('/logout', function () {
     Auth::logout();
     session()->invalidate();
     session()->regenerateToken();
+
     return redirect()->route($wasStaff ? 'staff.login' : 'login');
 })->middleware('auth')->name('logout');
-
