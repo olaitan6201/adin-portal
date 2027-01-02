@@ -3,7 +3,7 @@
 **Contract version:** `1.0.0`
 **Published:** 2026-12-30
 **Status:** Local conformance baseline for receiving-lead review and G1 readiness. Independent review and G1 acceptance are tracked separately.
-**Scope:** Student-only OpenID Connect authorization-code sign-in for Adin LMS and the planned Adin E-Library. E-Portal remains the authoritative student identity, eligibility and profile source. E-Library remains design-only in this contract.
+**Scope:** Student-only OpenID Connect authorization-code sign-in for Adin LMS. E-Portal remains the authoritative student identity, eligibility and profile source. E-Library remains design-only in this contract.
 
 ## 1. Provider and endpoints
 
@@ -15,7 +15,7 @@
 | Authorization endpoint | `http://localhost:8001/oauth/authorize` |
 | Token endpoint | `http://localhost:8001/oauth/token` |
 | UserInfo endpoint | `http://localhost:8001/oauth/userinfo` |
-| Logout endpoint (planned lifecycle component) | `http://localhost:8001/oauth/logout` |
+| Logout endpoint | `http://localhost:8001/oauth/logout` |
 | Introspection endpoint | `http://localhost:8001/oauth/introspect` |
 | Revocation endpoint | `http://localhost:8001/oauth/revoke` |
 
@@ -89,15 +89,12 @@ Eligibility is re-evaluated at authorization, consent/resume, token redemption a
 
 Clients must present a safe restart/error state, avoid automatic retry loops and never create a local session from a failed or uncertain exchange.
 
-## 6. Planned lifecycle interfaces and limits (EP-06+)
+## 6. Session lifecycle and limits
 
-`GET /oauth/logout` is advertised as `end_session_endpoint`. The following lifecycle behavior is planned for delivery in EP-06 and is not claimed as implemented by this contract baseline:
-
-- RP-initiated logout with provider session termination and optional `id_token_hint`, `state` and exact registered `post_logout_redirect_uri` validation; post-logout redirect registration is currently empty.
-- Pending sign-in invalidation on logout, suspension or eligibility loss so an abandoned attempt cannot revive a student session.
-- Bounded eligibility-change handling and explicit reauthentication/authentication-age expectations configured under the approved central session policy.
-- Delivery recovery or documented bounded fallback for client logout notification. No global/all-device logout guarantee is claimed unless verified and approved in EP-06; staff portal sessions remain outside student SSO lifecycle actions.
-- Cross-client propagation and delivery verification remain M-03/M-04 work.
+- `GET /oauth/logout` is advertised as `end_session_endpoint`. Portal logout ends the current portal browser session. LMS logout ends the LMS session. Neither action promises global logout. Post-logout redirect registration is empty.
+- Portal sessions expire after at most 30 minutes idle or eight hours total. Authentication older than 15 minutes requires a new sign-in. Code redemption rechecks the central age limit, even when the code itself has not expired.
+- Central security revocation is separate from ordinary logout. It invalidates earlier authentication and blocks existing access tokens at UserInfo. The LMS checks current eligibility on protected requests and retains independent course authorization. Staff login and MFA are not part of student SSO.
+- See [the lifecycle contract](lifecycle-contract-v1.md) for limits and [the runbook](operations-runbook-v1.md) for rollback. Local tests are not staging or release approval.
 
 ## 7. Synthetic fixtures and conformance evidence
 

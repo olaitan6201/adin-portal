@@ -18,7 +18,7 @@ class ProviderIntegrationContractDocumentTest extends TestCase
         $this->assertStringContainsString('## 3. Subject and allowed claims', $contract);
         $this->assertStringContainsString('## 4. Authoritative identity and eligibility source', $contract);
         $this->assertStringContainsString('## 5. Controlled error categories', $contract);
-        $this->assertStringContainsString('## 6. Planned lifecycle interfaces and limits', $contract);
+        $this->assertStringContainsString('## 6. Session lifecycle and limits', $contract);
         $this->assertStringContainsString('## 7. Synthetic fixtures and conformance evidence', $contract);
         $this->assertStringContainsString('## 8. Compatibility assumptions', $contract);
         $this->assertStringContainsString('adin-u-<64 lowercase hexadecimal characters>', $contract);

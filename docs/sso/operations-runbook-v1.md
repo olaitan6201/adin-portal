@@ -12,8 +12,8 @@ This runbook covers E-Portal provider auditing, redacted logging, operational he
 - Only synthetic student/staff fixtures and local databases are used for rehearsal evidence.
 - No raw authorization codes, access tokens, ID tokens, refresh tokens, passwords, private keys, client secrets, email addresses or names are recorded in the SSO audit stream, SSO log channel or health output.
 - Identity subjects in the audit stream are opaque provider subjects (`adin-u-<64 hex>` derived by the provider contract) and never profile data.
-- E-Library remains planned only; the runbook records design expectations without executing E-Library work.
-- Production rollout, key custody and two-client rotation/load/restore exercises remain M-04/M-05/G4 gates.
+- This release covers E-Portal and LMS only. E-Library remains design-only; its operational checks are deferred.
+- Verify rotation, load and recovery with LMS at M-04. Key custody and inactive deployment require separate approval before M-05. G4 and written production change authorization are required before activation.
 
 ## 2. Audit event definitions
 
@@ -156,7 +156,7 @@ Rehearsed locally with the `lms` client and synthetic fixtures:
 5. Confirm audit event `configuration_changed` with reason `client_secret_rotated` and metadata `secret_rotated: true`; verify no secret appears in console output, audit rows or logs.
 6. If verification fails, restore the previous receiving configuration only if the previous secret remains valid; otherwise repeat rotation.
 
-Only local LMS client rotation is rehearsed here. Production client rotation for LMS and a future approved E-Library registration occurs at M-04/M-05 under change authorization; E-Library remains design-only.
+This local rehearsal covers the LMS client only. Rehearse coordinated rotation in authorized staging at M-04. Production rotation requires separate change authorization.
 
 ## 8. Signing key rotation and recovery
 
@@ -177,14 +177,16 @@ Operational rotation and compromise recovery:
 - Before a planned rotation, back up the current key pair to an approved secure location with 0600 permissions outside repositories/logs; confirm the backup can restore service before replacing keys.
 - For suspected signing-key compromise: rotate immediately, do not restore the old key, revoke affected client credentials if also exposed, force fresh student authentication/revocation as needed, and record the incident timeline and redacted audit correlation evidence.
 - For an erroneous rotation where the old key was not compromised: stop issuance, restore the backed-up key pair with 0600 permissions, clear process caches/resolved services by restarting provider workers, verify JWKS `kid` and a synthetic sign-in, and record the recovery event.
-- Full two-client rotation, load and restore/compromise exercises for LMS and approved E-Library are retained for M-04; this local rehearsal covers only the provider-side single-key interface and documented recovery steps.
+- At M-04, verify rotation, load, restore and compromise recovery across E-Portal and LMS. Local provider tests alone do not establish recovery across both applications.
 
 ## 9. Incident and recovery procedures
 
 - Dependency outage: expect `degraded` status with `eligibility_dependency_failure`; verify database availability/timeouts, confirm clients receive controlled 503/no token, restore the dependency, then confirm authorization/UserInfo recover.
 - Repeated token exchange failures: inspect redacted `token_exchange_failed` reasons, verify client ID/secret/redirect/PKCE configuration, rotate client secret through section 7 if needed, and never log raw client secrets or codes.
 - Key unavailable: expect `unhealthy` with `signing_key_unavailable`; restore key files from secure backup with 0600 permissions or perform section 8 rotation, verify health `ready`, and test a synthetic authorization-code flow.
-- Security revocation: confirm `security_event`/`session_terminated` records, verify old tokens/codes/sessions are denied, and confirm fresh authentication is required.
+- Security revocation: only an authorized operator may run `php artisan sso:revoke-student <portal-user-id>` for a verified incident. Use the positive decimal E-Portal user ID, not a student record ID, matriculation number or LMS ID. An invalid, missing or non-student account fails without a change. A reset, compromise report or reassignment does not automatically invoke this command.
+- Confirm the `security_event` with reason `session_revoked`. The command clears the remember token and records a cutoff. An unchanged repeat in the same second does not duplicate the event. Check for `session_terminated` when an affected portal session next requests protected content. Earlier codes and tokens must fail at redemption and UserInfo respectively. LMS enforces denial on its next protected check. Require fresh authentication after the cutoff.
+- Ordinary logout ends only the current application session. Neither logout nor revocation guarantees instant sign-out across all devices.
 - After any incident, capture redacted correlation IDs, event counts and checks performed; do not attach tokens, codes, secrets or personal records to incident notes.
 
 ### Application rollout and rollback (EP-08)
@@ -203,9 +205,10 @@ Local rehearsal evidence is produced by these automated tests:
 
 - `php artisan test --compact --filter=ProviderRollout`: synthetic dashboard visibility, client and cohort selection, permitted flow, denials and rollback across authorization, consent, redemption and UserInfo.
 
+- `RevokeStudentSsoSessionsTest` and `ProviderLifecycleReferenceTest`: student-only command, repeat handling, redacted audit, session termination, code and token denial, and fresh sign-in.
 - `ProviderAuditCorrelationTest`: success flow emits correlated redacted login, configuration, issuance, exchange, UserInfo and logout events; log/audit absence of codes, tokens, secrets and profile data; health status `ok` with dashboard signals.
 - `ProviderDependencyFailureAuditTest`: denial, eligibility outage with bounded attempts and `timeout_ms` budget, controlled 503 with no token, alert signals and responsible responder.
 - `ProviderClientCredentialRotationTest`: local secret rotation, old secret rejection, new secret success, audited configuration change without secret leakage.
 - `ProviderSigningKeyRotationRehearsalTest`: isolated key rotation changes JWKS `kid`, rejects old ID/access tokens, verifies new tokens, reports ready key health and leaks no private key material.
 
-Pending gates: independent G1/provider handoff approvals, operations/security review of this runbook and local defaults, M-04 two-client rotation/load/restore exercise, and M-05/G4 production authorization. None of these pending approvals is claimed complete locally.
+Pending: LMS receiving-lead and independent G1 approval, operations/security acceptance of this runbook and local defaults, M-03/G2 integrated staging and M-04/G3 release-candidate recovery evidence. M-05 requires authorized inactive deployment. Pilot activation requires G4 and separate written production change authorization. Local checks do not grant these approvals.
